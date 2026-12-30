@@ -54,6 +54,7 @@ def _catalogo():
                 "stock": producto.stock,
                 "stock_minimo": producto.stock_minimo,
                 "favorito": producto.favorito,
+                "imagen": producto.imagen.url if producto.imagen else "",
                 "codigo": producto.codigo_barras or "",
                 "categoria": categoria_nombre,
                 "categoria_slug": categoria_slug,

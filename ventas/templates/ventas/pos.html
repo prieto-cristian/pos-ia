@@ -74,7 +74,7 @@
                              data-code="{{ producto.codigo }}"
                              data-price="{{ producto.precio }}"
                              data-stock="{{ producto.stock }}">
-                        <div class="product-media"
+                        <div class="product-media{% if producto.imagen %} product-media--photo{% endif %}"
                              data-cat="{{ producto.categoria_slug }}">
                             <span class="product-cat">{{ producto.categoria }}</span>
                             {% if producto.stock == 0 %}
@@ -92,9 +92,15 @@
                                     {{ producto.stock }} u.
                                 </span>
                             {% endif %}
-                            <svg class="product-icon" aria-hidden="true">
-                                <use href="#cat-{{ producto.categoria_slug }}"></use>
-                            </svg>
+                            {% if producto.imagen %}
+                                <img class="product-photo"
+                                     src="{{ producto.imagen }}"
+                                     alt="{{ producto.nombre }}">
+                            {% else %}
+                                <svg class="product-icon" aria-hidden="true">
+                                    <use href="#cat-{{ producto.categoria_slug }}"></use>
+                                </svg>
+                            {% endif %}
                         </div>
                         <div class="product-body">
                             <h3 class="product-name" title="{{ producto.nombre }}">

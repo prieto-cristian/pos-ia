@@ -1,11 +1,16 @@
 import html as html_module
 import json
 import re
+import shutil
+import tempfile
 from decimal import Decimal
+from io import BytesIO
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.files.base import ContentFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image as PilImage
 
 from productos.models import Categoria, Producto, Proveedor
 from ventas.templatetags.formato import pesos
@@ -359,6 +364,46 @@ class FavoritoEnCajaTests(CajaBaseTests):
             f'aria-label="Marcar {self.yerba.nombre} como favorito"',
             tarjeta,
         )
+
+
+class ImagenEnCajaTests(CajaBaseTests):
+    def setUp(self):
+        super().setUp()
+        self.media_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media_dir, ignore_errors=True)
+        override = override_settings(MEDIA_ROOT=self.media_dir)
+        override.enable()
+        self.addCleanup(override.disable)
+
+    def guardar_imagen(self, producto, color=(200, 30, 30)):
+        buffer = BytesIO()
+        PilImage.new("RGB", (160, 90), color).save(buffer, format="WEBP")
+        producto.imagen.save(
+            f"producto-{producto.pk}-test.webp",
+            ContentFile(buffer.getvalue()),
+            save=True,
+        )
+        producto.refresh_from_db()
+
+    def test_caja_muestra_la_imagen_en_la_tarjeta_del_producto_que_la_tiene_y_conserva_categoria_y_stock(self):
+        self.guardar_imagen(self.yerba)
+
+        response = self.client.get(reverse("pos"))
+        tarjeta = tarjeta_de_producto(response, self.yerba)
+
+        self.assertIn(f'src="{self.yerba.imagen.url}"', tarjeta)
+        self.assertIn("<img", tarjeta)
+        self.assertNotIn("product-icon", tarjeta)
+        self.assertIn("Almacén", tarjeta)
+        self.assertIn("10 u.", tarjeta)
+
+    def test_caja_mantiene_el_icono_de_categoria_en_la_tarjeta_del_producto_sin_imagen(self):
+        response = self.client.get(reverse("pos"))
+        tarjeta = tarjeta_de_producto(response, self.cafe)
+
+        self.assertIn("product-icon", tarjeta)
+        self.assertIn("#cat-bebidas", tarjeta)
+        self.assertNotIn("<img", tarjeta)
 
 
 class DetalleVentaAdminTests(TestCase):

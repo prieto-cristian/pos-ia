@@ -57,6 +57,7 @@ class Producto(models.Model):
 
     activo = models.BooleanField(default=True)
     favorito = models.BooleanField(default=False)
+    imagen = models.ImageField(upload_to="productos", blank=True, null=True)
 
     def __str__(self):
         return self.nombre
