@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'compras',
     'agente',
     'chat',
+    "demo",
 ]
 
 MIDDLEWARE = [

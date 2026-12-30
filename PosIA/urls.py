@@ -24,4 +24,5 @@ urlpatterns = [
     path("ventas/", include("ventas.urls")),
     path("chat/", include("chat.urls")),
     path("agente/", include("agente.urls")),
+    path("demo/", include("demo.urls")),
 ]

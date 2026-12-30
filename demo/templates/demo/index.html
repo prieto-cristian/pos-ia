@@ -1,0 +1,2863 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DatIA · Una consulta, paso a paso</title>
+  <meta name="description" content="Demostración visual interactiva del recorrido de una consulta en DatIA: del comerciante a la IA, de la IA a la base de datos y de vuelta convertida en respuesta.">
+  <meta name="theme-color" content="#f3dfc3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232b2119'/%3E%3Crect x='7' y='10' width='18' height='13' rx='5' fill='none' stroke='%23f5b458' stroke-width='2'/%3E%3Cpath d='M12 16v1M20 16v1' stroke='%23f5b458' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+            code: ['"IBM Plex Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --paper: #fbf2e2;
+      --paper-hi: #fff9ee;
+      --paper-lo: #f2e2ca;
+      --ink: #2b2119;
+      --ink-soft: #5e4c3c;
+      --ink-muted: #7e6b58;
+      --line: rgba(51, 36, 24, .14);
+      --line-strong: rgba(51, 36, 24, .24);
+      --ember: #e47745;
+      --ember-deep: #b84f2a;
+      --amber: #f5b458;
+      --amber-deep: #a96624;
+      --cyan: #61e2df;
+      --cyan-deep: #188b92;
+      --teal: #23766c;
+      --green: #2e8d78;
+      --green-soft: #e3f4ec;
+      --cool-ink: #dff8f5;
+      --cool-muted: #9fc0c1;
+      --shadow-warm: 0 24px 54px -30px rgba(62, 35, 18, .52), 0 3px 10px rgba(62, 35, 18, .08);
+      --shadow-cool: 0 26px 60px -26px rgba(0, 0, 0, .65), 0 0 0 1px rgba(97, 226, 223, .08);
+      --radius-panel: 22px;
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #f3e2c8;
+    }
+
+    body {
+      overflow: hidden;
+      overscroll-behavior: none;
+      color: var(--ink);
+      font-family: "Nunito", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button { font: inherit; }
+
+    ::selection {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    #experience {
+      position: relative;
+      isolation: isolate;
+      height: 100dvh;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ---------- warm single-scene backdrop ---------- */
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(42% 48% at 16% 24%, rgba(255, 249, 237, .96) 0%, rgba(255, 249, 237, 0) 72%),
+        radial-gradient(36% 42% at 52% 30%, rgba(195, 246, 241, .55) 0%, rgba(195, 246, 241, 0) 74%),
+        radial-gradient(34% 42% at 88% 32%, rgba(255, 213, 146, .58) 0%, rgba(255, 213, 146, 0) 74%),
+        linear-gradient(152deg, #fbf0dc 0%, #f4ddbf 48%, #e6c198 100%);
+    }
+
+    .scene-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(34, 20, 10, .04), transparent 16%, transparent 78%, rgba(34, 20, 10, .14)),
+        radial-gradient(120% 96% at 50% 48%, transparent 44%, rgba(43, 27, 15, .16) 100%);
+      pointer-events: none;
+    }
+
+    .scene-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(87, 57, 34, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(87, 57, 34, .08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(70% 64% at 50% 52%, black 0%, transparent 78%);
+      -webkit-mask-image: radial-gradient(70% 64% at 50% 52%, black 0%, transparent 78%);
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(28px);
+      opacity: .7;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .bg-glow.user {
+      left: 4%;
+      top: 18%;
+      width: 34vw;
+      height: 34vw;
+      background: radial-gradient(circle, rgba(255, 198, 132, .34) 0%, rgba(255, 198, 132, 0) 68%);
+    }
+
+    .bg-glow.ai {
+      left: 37%;
+      top: 16%;
+      width: 30vw;
+      height: 30vw;
+      background: radial-gradient(circle, rgba(73, 224, 218, .2) 0%, rgba(73, 224, 218, 0) 68%);
+    }
+
+    .bg-glow.db {
+      right: 1%;
+      top: 27%;
+      width: 32vw;
+      height: 32vw;
+      background: radial-gradient(circle, rgba(255, 182, 82, .3) 0%, rgba(255, 182, 82, 0) 70%);
+    }
+
+    .bg-halo {
+      position: absolute;
+      left: 50%;
+      bottom: -8%;
+      width: min(92vw, 1420px);
+      height: 46%;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(85, 48, 21, .18) 0%, rgba(85, 48, 21, 0) 68%);
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    #stage {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #labels {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* ---------- brand / demo label ---------- */
+    .ui-brand {
+      position: absolute;
+      top: calc(24px + env(safe-area-inset-top));
+      left: calc(28px + env(safe-area-inset-left));
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .brand-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 15px 8px 9px;
+      border: 1px solid rgba(69, 45, 25, .16);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: 0 14px 34px -24px rgba(62, 35, 18, .65);
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      flex: none;
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--amber);
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2);
+    }
+
+    .brand-name {
+      display: block;
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      display: block;
+      margin: 4px 0 0;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: .045em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .demo-chip {
+      position: absolute;
+      top: calc(28px + env(safe-area-inset-top));
+      right: calc(30px + env(safe-area-inset-right));
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid rgba(69, 45, 25, .16);
+      border-radius: 11px;
+      background: rgba(251, 242, 226, .94);
+      box-shadow: 0 12px 30px -24px rgba(62, 35, 18, .5);
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      pointer-events: none;
+    }
+
+    .demo-chip .dot {
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--ember);
+    }
+
+    /* ---------- presenter deck ---------- */
+    .deck {
+      position: absolute;
+      left: calc(24px + env(safe-area-inset-left));
+      right: calc(24px + env(safe-area-inset-right));
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 32;
+      margin: 0 auto;
+      max-width: 1180px;
+      padding: 13px 18px 14px;
+      border: 1px solid rgba(69, 45, 25, .15);
+      border-radius: var(--radius-panel);
+      background: var(--paper);
+      box-shadow: var(--shadow-warm);
+      pointer-events: none;
+      transition: border-color .5s ease, box-shadow .5s ease;
+    }
+
+    body.stage-5 .deck {
+      border-color: rgba(46, 141, 120, .34);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin: 0 0 10px;
+      padding: 0 0 10px;
+      border-bottom: 1px solid var(--line);
+      list-style: none;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .005em;
+      white-space: nowrap;
+      transition: color .3s ease;
+    }
+
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      flex: none;
+      border: 1px solid rgba(94, 76, 60, .28);
+      border-radius: 50%;
+      color: var(--ink-muted);
+      font-family: "Nunito", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: background .35s var(--ease-out), border-color .35s ease, color .35s ease, box-shadow .35s ease;
+    }
+
+    .step-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step.is-done { color: var(--ink-soft); }
+    .step.is-done .step-num {
+      border-color: var(--ink-soft);
+      background: var(--ink-soft);
+      color: var(--paper-hi);
+    }
+
+    .step.is-current { color: var(--ink); }
+    .step.is-current .step-num {
+      border-color: var(--ember);
+      background: var(--ember);
+      color: #2b2119;
+      box-shadow: 0 0 0 3px rgba(228, 119, 69, .14);
+    }
+
+    .step.is-current[data-step="3"] .step-num {
+      border-color: var(--amber);
+      background: var(--amber);
+      color: #4b2e12;
+      box-shadow: 0 0 0 3px rgba(245, 180, 88, .2);
+    }
+
+    .step.is-current[data-step="4"] .step-num,
+    .step.is-current[data-step="5"] .step-num {
+      border-color: var(--green);
+      background: var(--green);
+      color: #f3fffb;
+      box-shadow: 0 0 0 3px rgba(46, 141, 120, .16);
+    }
+
+    .deck-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .deck-stage {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .stage-index {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex: none;
+      border-radius: 15px;
+      background: var(--paper-lo);
+      border: 1px solid rgba(69, 45, 25, .13);
+      color: var(--ink);
+      font-family: "Fredoka", sans-serif;
+      font-size: 25px;
+      font-weight: 500;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      transition: background .4s ease, border-color .4s ease, color .4s ease;
+    }
+
+    body.stage-3 .stage-index {
+      background: #fbe8c6;
+      border-color: rgba(169, 102, 36, .3);
+      color: #7a4a1d;
+    }
+
+    body.stage-4 .stage-index,
+    body.stage-5 .stage-index {
+      background: #dff2e8;
+      border-color: rgba(35, 118, 108, .24);
+      color: #1c6459;
+    }
+
+    .stage-copy { min-width: 0; }
+
+    .stage-kicker {
+      margin: 0 0 2px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .stage-title {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Fredoka", sans-serif;
+      font-size: 23px;
+      font-weight: 550;
+      line-height: 1.08;
+      letter-spacing: -.02em;
+      white-space: nowrap;
+    }
+
+    .stage-desc {
+      margin: 3px 0 0;
+      max-width: 58ch;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+      pointer-events: auto;
+    }
+
+    .btn {
+      -webkit-tap-highlight-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 48px;
+      padding: 0 17px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: "Fredoka", sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: .005em;
+      cursor: pointer;
+      transition: transform .18s ease, background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn:focus-visible {
+      outline: 3px solid #964529;
+      outline-offset: 3px;
+    }
+
+    .btn-primary {
+      min-width: 144px;
+      background: var(--ink);
+      color: #fff8ea;
+      border-color: rgba(0, 0, 0, .16);
+      box-shadow: 0 8px 18px -14px rgba(38, 23, 12, .9), inset 0 1px 0 rgba(255, 255, 255, .08);
+    }
+
+    .btn-primary:hover { background: #3a2b1e; }
+    .btn-primary:active { background: #241a12; }
+
+    .btn-primary .btn-icon {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--amber);
+      color: var(--ink);
+      flex: none;
+    }
+
+    .btn-primary .btn-icon svg { width: 15px; height: 15px; }
+
+    body.stage-4 .btn-primary .btn-icon,
+    body.stage-5 .btn-primary .btn-icon {
+      background: var(--cyan);
+      color: #06363a;
+    }
+
+    .btn-ghost {
+      height: 44px;
+      padding: 0 12px;
+      border-color: rgba(69, 45, 25, .13);
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: "Nunito", sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(69, 45, 25, .24);
+      background: rgba(69, 45, 25, .05);
+      color: var(--ink);
+    }
+
+    .btn-ghost svg { width: 15px; height: 15px; }
+
+    .btn[hidden] { display: none !important; }
+
+    /* ---------- in-world labels ---------- */
+    .world-label {
+      pointer-events: none;
+      user-select: none;
+      will-change: transform;
+    }
+
+    .db-sign {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px 8px 9px;
+      border: 1px solid rgba(245, 180, 88, .48);
+      border-radius: 10px;
+      background: #2a1c12;
+      color: #fff1d6;
+      font-family: "Fredoka", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      white-space: nowrap;
+      box-shadow: 0 10px 18px -12px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .07);
+    }
+
+    .db-sign .db-icon {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(245, 180, 88, .16);
+      color: var(--amber);
+    }
+
+    .db-sign .db-icon svg { width: 14px; height: 14px; }
+
+    .label-position { display: inline-block; }
+    .card-position { display: inline-block; transform: translateX(var(--flow-shift, 0px)); }
+
+    /* ---------- chat bubbles ---------- */
+    .bubble-wrap {
+      animation: bubbleBob 5.2s ease-in-out infinite;
+      filter: drop-shadow(0 18px 22px rgba(52, 29, 15, .18));
+    }
+
+    .bubble {
+      position: relative;
+      width: 268px;
+      padding: 12px 15px 13px;
+      border: 1px solid rgba(79, 51, 27, .17);
+      border-radius: 18px;
+      background: var(--paper);
+      color: var(--ink);
+      text-align: left;
+      animation: bubbleIn .55s var(--ease-out) both;
+    }
+
+    .bubble .tail {
+      position: absolute;
+      left: calc(50% - 8px);
+      bottom: -8px;
+      width: 16px;
+      height: 16px;
+      border-right: 1px solid rgba(79, 51, 27, .17);
+      border-bottom: 1px solid rgba(79, 51, 27, .17);
+      border-radius: 0 0 4px;
+      background: var(--paper);
+      transform: rotate(45deg);
+    }
+
+    .bubble-tag {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0 0 6px;
+      color: #8f4f33;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .bubble-tag svg { width: 11px; height: 11px; }
+
+    .bubble-message {
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: 18.5px;
+      font-weight: 450;
+      line-height: 1.24;
+      letter-spacing: -.012em;
+      color: var(--ink);
+    }
+
+    .bubble.response {
+      border-color: rgba(46, 141, 120, .28);
+      background: var(--green-soft);
+    }
+
+    .bubble.response .tail {
+      border-color: rgba(46, 141, 120, .28);
+      background: var(--green-soft);
+    }
+
+    .bubble.response .bubble-tag { color: #21786f; }
+
+    .bubble.response .bubble-tag .tag-check {
+      display: grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #cce9dd;
+      color: #1a6f66;
+    }
+
+    .bubble.response .bubble-tag .tag-check svg { width: 10px; height: 10px; }
+
+    .bubble.response .bubble-message strong {
+      color: #1f6d5e;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lbl-answer-bubble .bubble .tail { left: 34px; }
+    .lbl-answer-bubble .bubble { animation: none; }
+    .lbl-answer-bubble.is-on .bubble { animation: bubbleIn .55s var(--ease-out) both; }
+
+    /* ---------- compact chat thread ---------- */
+    .mobile-chat {
+      display: none;
+      position: absolute;
+      top: calc(64px + env(safe-area-inset-top));
+      left: calc(14px + env(safe-area-inset-left));
+      z-index: 20;
+      width: min(258px, 68vw);
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .mobile-chat .bubble { width: 100%; animation: none; }
+    .mobile-chat .bubble.is-on { animation: bubbleIn .5s var(--ease-out) both; }
+    .mobile-chat .bubble.response { box-shadow: 0 10px 18px -16px rgba(0, 0, 0, .45); }
+
+    /* ---------- flow cards ---------- */
+    .flow-label {
+      opacity: 0;
+      transition: opacity .3s ease;
+      will-change: transform;
+    }
+
+    .flow-label.is-on { opacity: 1; }
+
+    .flow-card {
+      width: 300px;
+      padding: 12px 14px 13px;
+      border: 1px solid rgba(79, 51, 27, .17);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 18px 30px -20px rgba(62, 35, 18, .6), 0 2px 6px rgba(62, 35, 18, .06);
+      transform: rotate(-.6deg);
+    }
+
+    .flow-label.is-on .flow-card { animation: cardPop .45s var(--ease-out) both; }
+
+    .flow-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 6px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .13em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .flow-tag .dot {
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .flow-body {
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: 18px;
+      font-weight: 450;
+      line-height: 1.22;
+      letter-spacing: -.012em;
+    }
+
+    .flow-card[data-kind="question"] {
+      border-color: rgba(228, 119, 69, .36);
+      background: #fff7ea;
+    }
+
+    .flow-card[data-kind="question"] .flow-tag { color: var(--ember-deep); }
+
+    .flow-card[data-kind="sql"] {
+      width: 370px;
+      border-color: rgba(97, 226, 223, .34);
+      background: #08232d;
+      color: #e9fffc;
+      box-shadow: var(--shadow-cool);
+    }
+
+    .flow-card[data-kind="sql"] .flow-tag { color: var(--cyan); }
+
+    .flow-code {
+      margin: 0;
+      color: #dce9e7;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.65;
+      tab-size: 2;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .sql-kw { color: #73e3df; }
+    .sql-fn { color: #ffc16b; }
+    .sql-const { color: #f3a999; }
+    .sql-punc { color: #7fa3a5; }
+    .sql-table { color: #f5eddf; }
+
+    .flow-card[data-kind="result"] {
+      width: 232px;
+      border-color: rgba(245, 180, 88, .52);
+      background: #fff6e5;
+    }
+
+    .flow-card[data-kind="result"] .flow-tag { color: var(--amber-deep); }
+
+    .flow-amount {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Fredoka", sans-serif;
+      font-size: 36px;
+      font-weight: 550;
+      line-height: .95;
+      letter-spacing: -.035em;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    .flow-sub {
+      margin: 7px 0 0;
+      color: #735a45;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .flow-card[data-kind="answer"] {
+      border-color: rgba(46, 141, 120, .36);
+      background: var(--green-soft);
+    }
+
+    .flow-card[data-kind="answer"] .flow-tag { color: var(--teal); }
+
+    .flow-card[data-kind="answer"] strong {
+      color: #1f6d5e;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- loader ---------- */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background-color: #f6e6cf;
+      background-image:
+        radial-gradient(46% 44% at 70% 30%, rgba(255, 226, 173, .85) 0%, rgba(255, 226, 173, 0) 72%),
+        linear-gradient(152deg, #fbf0dc 0%, #f3dcc0 50%, #e5bf98 100%);
+      transition: opacity .65s var(--ease-out), visibility .65s;
+    }
+
+    #loader.is-gone {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(-4vh);
+    }
+
+    .loader-mark {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: var(--ink);
+      color: var(--amber);
+      box-shadow: 0 22px 40px -22px rgba(49, 28, 14, .7);
+      animation: loaderFloat 2.4s ease-in-out infinite;
+    }
+
+    .loader-name {
+      margin: 20px 0 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+
+    .loader-copy {
+      margin: 5px 0 18px;
+      color: #5e4c3c;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+
+    .loader-track {
+      width: 158px;
+      height: 4px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(63, 41, 23, .12);
+    }
+
+    .loader-track span {
+      display: block;
+      width: 48%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--ember);
+      animation: loaderSlide 1.25s ease-in-out infinite;
+    }
+
+    /* ---------- keyframes ---------- */
+    @keyframes bubbleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes bubbleIn {
+      0% { opacity: 0; transform: translateY(10px) scale(.965); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(8px) rotate(-1.4deg) scale(.94); }
+      100% { opacity: 1; transform: translateY(0) rotate(-.6deg) scale(1); }
+    }
+
+    @keyframes loaderFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    @keyframes loaderSlide {
+      0% { transform: translateX(-105%); }
+      55% { transform: translateX(112%); }
+      100% { transform: translateX(220%); }
+    }
+
+    @keyframes uiSwap {
+      0% { opacity: .25; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .swap-in { animation: uiSwap .34s var(--ease-out) both; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 1080px) {
+      .deck { left: calc(18px + env(safe-area-inset-left)); right: calc(18px + env(safe-area-inset-right)); }
+      .ui-brand { left: calc(20px + env(safe-area-inset-left)); }
+      .demo-chip { right: calc(20px + env(safe-area-inset-right)); }
+    }
+
+    @media (max-width: 860px) {
+      .mobile-chat { display: flex; }
+      .lbl-question-bubble,
+      .lbl-answer-bubble { display: none !important; }
+      .ui-brand { top: calc(15px + env(safe-area-inset-top)); left: calc(15px + env(safe-area-inset-left)); }
+      .brand-card { padding: 7px 13px 7px 8px; border-radius: 14px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+      .brand-name { font-size: 19px; }
+      .brand-sub { display: none; }
+      .demo-chip { top: calc(17px + env(safe-area-inset-top)); right: calc(15px + env(safe-area-inset-right)); height: 31px; padding: 0 10px; font-size: 11px; }
+      .deck {
+        left: calc(12px + env(safe-area-inset-left));
+        right: calc(12px + env(safe-area-inset-right));
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        padding: 11px 13px 12px;
+        border-radius: 19px;
+      }
+      .steps { margin-bottom: 9px; padding-bottom: 9px; gap: 3px; }
+      .step { gap: 0; justify-content: center; }
+      .step-label { display: none; }
+      .step-num { width: 21px; height: 21px; font-size: 11px; }
+      .deck-main { gap: 10px; }
+      .deck-stage { gap: 9px; flex: 1 1 auto; }
+      .stage-index { width: 38px; height: 38px; border-radius: 12px; font-size: 21px; }
+      .stage-kicker { font-size: 11px; letter-spacing: .05em; }
+      .stage-title { font-size: 19px; }
+      .stage-desc { display: none; }
+      .btn { height: 45px; border-radius: 12px; font-size: 14px; }
+      .btn-primary { min-width: 128px; padding: 0 13px; }
+      .btn-ghost { width: 44px; height: 44px; padding: 0; border-radius: 11px; font-size: 0; gap: 0; }
+      .btn-ghost svg { width: 16px; height: 16px; }
+      .btn-ghost .ghost-label { display: none; }
+      .bubble { width: 232px; padding: 10px 13px 11px; border-radius: 16px; }
+      .bubble-message { font-size: 16.5px; }
+      .bubble-tag { font-size: 11px; }
+      .flow-card { width: 258px; padding: 10px 12px 11px; }
+      .flow-card[data-kind="sql"] { width: 300px; }
+      .flow-card[data-kind="result"] { width: 210px; }
+      .flow-body { font-size: 16px; }
+      .flow-code { font-size: 10.5px; }
+      .flow-amount { font-size: 32px; }
+    }
+
+    @media (max-width: 560px) {
+      .brand-card { gap: 8px; padding: 6px 10px 6px 6px; }
+      .brand-mark { width: 31px; height: 31px; border-radius: 9px; }
+      .brand-name { font-size: 18px; }
+      .demo-chip { height: 30px; padding: 0 8px; gap: 6px; font-size: 10px; letter-spacing: 0; }
+      .deck { bottom: calc(9px + env(safe-area-inset-bottom)); left: calc(9px + env(safe-area-inset-left)); right: calc(9px + env(safe-area-inset-right)); padding: 10px 11px; border-radius: 17px; }
+      .stage-index { width: 34px; height: 34px; border-radius: 10px; font-size: 19px; }
+      .stage-title { font-size: 17px; line-height: 1.05; white-space: normal; overflow-wrap: break-word; }
+      .stage-copy { min-width: 0; }
+      .stage-kicker { font-size: 10px; letter-spacing: .03em; }
+      .btn-primary { min-width: 114px; padding: 0 11px; gap: 7px; font-size: 13.5px; }
+      .btn-primary .btn-icon { width: 21px; height: 21px; border-radius: 7px; }
+      .bubble { width: 206px; }
+      .bubble-message { font-size: 15.5px; }
+      .flow-card { width: 210px; }
+      .flow-card[data-kind="sql"] { width: 246px; }
+      .flow-card[data-kind="result"] { width: 188px; }
+      .flow-body { font-size: 15px; }
+      .flow-code { font-size: 10px; }
+      .flow-amount { font-size: 28px; }
+      .db-sign { font-size: 12px; padding: 6px 10px 6px 7px; }
+      .db-sign .db-icon { width: 20px; height: 20px; }
+      .lbl-db .db-sign { transform: translateX(-28px); }
+    }
+
+    @media (max-height: 800px) and (min-width: 861px) {
+      .ui-brand { top: calc(16px + env(safe-area-inset-top)); }
+      .lbl-question-bubble .label-position,
+      .lbl-answer-bubble .label-position { transform: translateX(112px); }
+      .lbl-question-bubble .bubble .tail { left: 34px; }
+    }
+
+    @media (max-height: 700px) and (min-width: 861px) {
+      .deck { bottom: 14px; padding: 10px 16px 11px; }
+      .steps { margin-bottom: 7px; padding-bottom: 7px; }
+      .stage-title { font-size: 20px; }
+      .stage-desc { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bubble-wrap,
+      .loader-mark,
+      .loader-track span { animation: none !important; }
+      .bubble, .flow-label.is-on .flow-card { animation-duration: .01ms !important; }
+      .btn, .flow-label { transition-duration: .2s !important; }
+    }
+  </style>
+</head>
+<body class="stage-0">
+  <div id="experience" class="relative isolate h-[100dvh] w-full overflow-hidden">
+    <div class="scene-bg absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div class="bg-glow user"></div>
+      <div class="bg-glow ai"></div>
+      <div class="bg-glow db"></div>
+      <div class="bg-halo"></div>
+    </div>
+
+    <div id="stage" aria-hidden="true"></div>
+    <div id="labels"></div>
+
+    <header class="ui-brand">
+      <div class="brand-card flex items-center">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.2" y="7.2" width="15.6" height="11.6" rx="4.2"/>
+            <path d="M9.4 12.2v1.2M14.6 12.2v1.2"/>
+            <path d="M9.8 16h4.4"/>
+            <path d="M12 7V4.2"/>
+            <circle cx="12" cy="3.2" r="1.1" fill="currentColor" stroke="none"/>
+            <path d="M4.2 11H2.6M21.4 11h-1.6"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">DatIA</span>
+          <span class="brand-sub">asistente del almacén</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="demo-chip absolute flex items-center" aria-label="Demostración visual con datos ilustrativos">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Datos ilustrativos</span>
+    </div>
+
+    <div id="mobileChat" class="mobile-chat" aria-hidden="true">
+      <div class="bubble relative is-on">
+        <p class="bubble-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Comerciante
+        </p>
+        <p class="bubble-message">¿Cuáles fueron las ventas de este mes?</p>
+      </div>
+      <div id="mobileAnswer" class="bubble response relative" hidden>
+        <p class="bubble-tag">
+          <span class="tag-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
+          </span>
+          DatIA responde
+        </p>
+        <p class="bubble-message">Este mes vendiste <strong>$45.000</strong>.</p>
+      </div>
+    </div>
+
+    <footer class="deck absolute" aria-label="Controles de la presentación">
+      <ol class="steps" id="steps" aria-label="Progreso de la consulta">
+        <li class="step is-current" data-step="1" aria-current="step"><span class="step-num">01</span><span class="step-label">Pregunta</span></li>
+        <li class="step" data-step="2"><span class="step-num">02</span><span class="step-label">SQL</span></li>
+        <li class="step" data-step="3"><span class="step-num">03</span><span class="step-label">Consulta</span></li>
+        <li class="step" data-step="4"><span class="step-num">04</span><span class="step-label">Respuesta</span></li>
+        <li class="step" data-step="5"><span class="step-num">05</span><span class="step-label">Entrega</span></li>
+      </ol>
+
+      <div class="deck-main flex items-center justify-between">
+        <div class="deck-stage">
+          <span class="stage-index" id="stageIndex" aria-hidden="true">0</span>
+          <div class="stage-copy" id="stageCopy">
+            <p class="stage-kicker" id="stageKicker">Listo para consultar</p>
+            <h1 class="stage-title" id="stageTitle">Una consulta, paso a paso</h1>
+            <p class="stage-desc" id="stageDesc">El comerciante pregunta; DatIA consulta la base de datos y responde.</p>
+          </div>
+        </div>
+        <div class="deck-actions flex items-center">
+          <button type="button" class="btn btn-ghost" id="restartBtn" hidden aria-label="Reiniciar la presentación">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            <span class="ghost-label">Reiniciar</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="startBtn">
+            <span>Iniciar consulta</span>
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button type="button" class="btn btn-primary" id="nextBtn" hidden>
+            <span>Siguiente</span>
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader-content">
+        <span class="loader-mark" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.2" y="7.2" width="15.6" height="11.6" rx="4.2"/>
+            <path d="M9.4 12.2v1.2M14.6 12.2v1.2"/>
+            <path d="M9.8 16h4.4"/>
+            <path d="M12 7V4.2"/>
+            <circle cx="12" cy="3.2" r="1.1" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <p class="loader-name">DatIA</p>
+        <p class="loader-copy">Preparando la escena</p>
+        <div class="loader-track" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+
+    <noscript>
+      <div style="position:absolute;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:#fbf2e2;color:#2b2119;text-align:center;">
+        <p style="max-width:32ch;font-size:16px;line-height:1.5;">Esta demostración necesita JavaScript y WebGL para mostrar la escena 3D.</p>
+      </div>
+    </noscript>
+  </div>
+
+  <div id="label-templates" hidden aria-hidden="true">
+    <div data-label="questionBubble" class="world-label lbl-question-bubble">
+      <div class="label-position">
+        <div class="bubble-wrap">
+          <div class="bubble relative">
+            <p class="bubble-tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Comerciante
+            </p>
+            <p class="bubble-message">¿Cuáles fueron las ventas de este mes?</p>
+            <span class="tail" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-label="answerBubble" class="world-label lbl-answer-bubble">
+      <div class="label-position">
+        <div class="bubble-wrap">
+          <div class="bubble response relative">
+            <p class="bubble-tag">
+              <span class="tag-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
+              </span>
+              DatIA responde
+            </p>
+            <p class="bubble-message">Este mes vendiste <strong>$45.000</strong>.</p>
+            <span class="tail" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-label="db" class="world-label lbl-db">
+      <div class="db-sign">
+        <span class="db-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+        </span>
+        BASE DE DATOS
+      </div>
+    </div>
+
+    <div data-label="flowQuestion" class="world-label flow-label lbl-flow-question">
+      <div class="card-position">
+        <div class="flow-card" data-kind="question">
+          <p class="flow-tag"><span class="dot"></span>Pregunta</p>
+          <p class="flow-body">¿Cuáles fueron las ventas de este mes?</p>
+        </div>
+      </div>
+    </div>
+
+    <div data-label="flowSql" class="world-label flow-label lbl-flow-sql">
+      <div class="card-position">
+        <div class="flow-card" data-kind="sql">
+          <p class="flow-tag"><span class="dot"></span>SQL</p>
+          <pre class="flow-code"><code><span class="sql-kw">SELECT</span> <span class="sql-fn">SUM</span><span class="sql-punc">(</span>total<span class="sql-punc">)</span>
+<span class="sql-kw">FROM</span> <span class="sql-table">ventas</span>
+<span class="sql-kw">WHERE</span> <span class="sql-fn">MONTH</span><span class="sql-punc">(</span>fecha<span class="sql-punc">)</span> = <span class="sql-fn">MONTH</span><span class="sql-punc">(</span><span class="sql-const">CURRENT_DATE</span><span class="sql-punc">)</span>;</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div data-label="flowResult" class="world-label flow-label lbl-flow-result">
+      <div class="card-position">
+        <div class="flow-card" data-kind="result">
+          <p class="flow-tag"><span class="dot"></span>Resultado</p>
+          <p class="flow-amount">$45.000</p>
+          <p class="flow-sub">Ventas · este mes</p>
+        </div>
+      </div>
+    </div>
+
+    <div data-label="flowAnswer" class="world-label flow-label lbl-flow-answer">
+      <div class="card-position">
+        <div class="flow-card" data-kind="answer">
+          <p class="flow-tag"><span class="dot"></span>Respuesta</p>
+          <p class="flow-body">Este mes vendiste <strong>$45.000</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      var errorShown = false;
+      function showError(message) {
+        if (errorShown) return;
+        errorShown = true;
+        var copy = document.querySelector('.loader-copy');
+        if (!copy) return;
+        copy.textContent = 'No se pudo preparar la escena';
+        copy.style.color = '#8a3d2d';
+        var detail = document.createElement('p');
+        detail.style.cssText = 'max-width:46ch;margin:12px 0 0;color:#745140;font:600 11px/1.5 Nunito,sans-serif;';
+        detail.textContent = message || 'Revisá la conexión y volvé a cargar la página.';
+        copy.after(detail);
+      }
+      window.addEventListener('error', function (event) {
+        if (window.__datiaReady) return;
+        showError(event.message);
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        if (window.__datiaReady) return;
+        showError(event.reason && event.reason.message ? event.reason.message : 'Error inesperado al cargar WebGL.');
+      });
+    })();
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const app = $('#experience');
+    const stageEl = $('#stage');
+    const labelsEl = $('#labels');
+    const loaderEl = $('#loader');
+    const startBtn = $('#startBtn');
+    const nextBtn = $('#nextBtn');
+    const restartBtn = $('#restartBtn');
+    const stageIndexEl = $('#stageIndex');
+    const stageKickerEl = $('#stageKicker');
+    const stageTitleEl = $('#stageTitle');
+    const stageDescEl = $('#stageDesc');
+    const announcer = $('#announcer');
+    const mobileAnswer = $('#mobileAnswer');
+    const stepEls = $$('.step');
+
+    /* ---------- renderer and scene ---------- */
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.id = 'scene-canvas';
+    stageEl.appendChild(renderer.domElement);
+
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.inset = '0';
+    labelRenderer.domElement.style.pointerEvents = 'none';
+    labelsEl.appendChild(labelRenderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 140);
+    const clock = new THREE.Clock();
+    clock.start();
+
+    /* ---------- geometry helpers ---------- */
+    function rounded(w, h, d, radius, color, options = {}) {
+      const {
+        roughness = 0.78,
+        metalness = 0.02,
+        emissive = null,
+        emissiveIntensity = 1,
+        transparent = false,
+        opacity = 1,
+        cast = true,
+        receive = true,
+        segments = 4,
+        flatShading = false
+      } = options;
+
+      const safeRadius = Math.max(0.001, Math.min(radius, Math.min(w, h, d) / 2 - 0.002));
+      const geometry = new RoundedBoxGeometry(w, h, d, segments, safeRadius);
+      const material = new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness,
+        flatShading,
+        emissive: emissive ?? 0x000000,
+        emissiveIntensity,
+        transparent,
+        opacity,
+        depthWrite: !transparent
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+      return mesh;
+    }
+
+    function cylinder(radiusTop, radiusBottom, height, color, options = {}) {
+      const {
+        segments = 16,
+        roughness = 0.72,
+        metalness = 0.04,
+        emissive = null,
+        emissiveIntensity = 1,
+        transparent = false,
+        opacity = 1,
+        cast = true,
+        receive = true,
+        openEnded = false
+      } = options;
+
+      const geometry = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments, 1, openEnded);
+      const material = new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness,
+        emissive: emissive ?? 0x000000,
+        emissiveIntensity,
+        transparent,
+        opacity,
+        depthWrite: !transparent,
+        side: openEnded ? THREE.DoubleSide : THREE.FrontSide
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+      return mesh;
+    }
+
+    function sphere(radius, color, options = {}) {
+      const {
+        widthSegments = 18,
+        heightSegments = 12,
+        roughness = 0.7,
+        metalness = 0.02,
+        emissive = null,
+        emissiveIntensity = 1,
+        transparent = false,
+        opacity = 1,
+        cast = true,
+        receive = true,
+        flatShading = false
+      } = options;
+
+      const geometry = new THREE.SphereGeometry(radius, widthSegments, heightSegments);
+      const material = new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness,
+        flatShading,
+        emissive: emissive ?? 0x000000,
+        emissiveIntensity,
+        transparent,
+        opacity,
+        depthWrite: !transparent
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+      return mesh;
+    }
+
+    function torus(radius, tube, color, options = {}) {
+      const {
+        radialSegments = 8,
+        tubularSegments = 40,
+        arc = Math.PI * 2,
+        roughness = 0.5,
+        metalness = 0.22,
+        emissive = null,
+        emissiveIntensity = 1,
+        transparent = false,
+        opacity = 1,
+        cast = false,
+        receive = false
+      } = options;
+
+      const geometry = new THREE.TorusGeometry(radius, tube, radialSegments, tubularSegments, arc);
+      const material = new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness,
+        emissive: emissive ?? 0x000000,
+        emissiveIntensity,
+        transparent,
+        opacity,
+        depthWrite: !transparent
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+      return mesh;
+    }
+
+    function add(parent, mesh, x = 0, y = 0, z = 0) {
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function makeGroup(parent, x = 0, y = 0, z = 0) {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      if (parent) parent.add(group);
+      return group;
+    }
+
+    /* Soft glow sprites keep emissive objects from looking flat without postprocessing. */
+    const glowTexture = (() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gradient.addColorStop(0, 'rgba(255,255,255,1)');
+      gradient.addColorStop(0.24, 'rgba(255,255,255,.85)');
+      gradient.addColorStop(0.62, 'rgba(255,255,255,.18)');
+      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 128, 128);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    })();
+
+    /* A tiny "record" glyph: three short rows and a dot. No text, no blur. */
+    const rowTexture = (() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 64, 64);
+      const card = () => {
+        ctx.beginPath();
+        ctx.roundRect(3, 3, 58, 58, 12);
+        ctx.fill();
+        ctx.stroke();
+      };
+      ctx.fillStyle = 'rgba(10, 29, 36, .92)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, .26)';
+      ctx.lineWidth = 1.5;
+      card();
+      ctx.fillStyle = 'rgba(255,255,255,.96)';
+      const line = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fill();
+      };
+      line(10, 17, 30, 5, 2.5);
+      line(10, 28, 42, 5, 2.5);
+      line(10, 39, 22, 5, 2.5);
+      ctx.globalAlpha = 0.72;
+      line(47, 17, 7, 5, 2.5);
+      ctx.globalAlpha = 1;
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    })();
+
+    function glowSprite(color, size = 1, opacity = 0.7) {
+      const material = new THREE.SpriteMaterial({
+        map: glowTexture,
+        color,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(size, size, 1);
+      return sprite;
+    }
+
+    const softShadowTexture = (() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+      gradient.addColorStop(0, 'rgba(24,12,4,.34)');
+      gradient.addColorStop(0.5, 'rgba(24,12,4,.16)');
+      gradient.addColorStop(1, 'rgba(24,12,4,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(canvas);
+    })();
+
+    function contactShadow(parent, size = 2, opacity = 1, y = 0.026) {
+      const geometry = new THREE.PlaneGeometry(size, size);
+      const material = new THREE.MeshBasicMaterial({
+        map: softShadowTexture,
+        transparent: true,
+        opacity,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = y;
+      mesh.renderOrder = 1;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function attachLabel(name, parent, position, extraClass = '') {
+      const source = document.querySelector(`#label-templates [data-label="${name}"]`);
+      const el = source.cloneNode(true);
+      el.removeAttribute('data-label');
+      el.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+      if (extraClass) el.classList.add(extraClass);
+      const object = new CSS2DObject(el);
+      object.position.set(position.x ?? position[0], position.y ?? position[1], position.z ?? position[2]);
+      parent.add(object);
+      return { el, object };
+    }
+
+    /* ---------- reusable palette ---------- */
+    const P = {
+      cream: '#f7e8ce',
+      creamDeep: '#efd6b2',
+      paper: '#fbf3e4',
+      wood: '#b97b4e',
+      woodDark: '#8c5737',
+      woodLight: '#d9a36f',
+      coral: '#dc7354',
+      coralDeep: '#b45235',
+      mustard: '#e7ad54',
+      sage: '#78966a',
+      ink: '#33251b',
+      skin: '#dca27a',
+      skinWarm: '#c98b63',
+      hair: '#5a3b2c',
+      trouser: '#425651',
+      steel: '#4c626b',
+      steelDark: '#33474f',
+      night: '#05141d',
+      nightPanel: '#0a2633',
+      teal: '#0f5560',
+      cyan: '#61e2df',
+      cyanDeep: '#1a9097',
+      amber: '#ffbb59',
+      amberDeep: '#ce7b2c',
+      gold: '#f5b458'
+    };
+
+    /* ---------- world ---------- */
+    const world = new THREE.Group();
+    scene.add(world);
+
+    const flowLayer = new THREE.Group();
+    flowLayer.name = 'Flujo de información';
+    world.add(flowLayer);
+
+    const refs = { user: null, ai: null, db: null, labels: {}, blocks: {}, ambient: null };
+    const viewport = { w: 1, h: 1 };
+    const tmpVec = new THREE.Vector3();
+    const tmpVec2 = new THREE.Vector3();
+
+    /* ---------- stage copy ---------- */
+    const STAGES = {
+      0: {
+        title: 'Una consulta, paso a paso',
+        desc: 'El comerciante pregunta; DatIA consulta la base de datos y responde.',
+        announce: 'Escena lista. El comerciante pregunta: ¿Cuáles fueron las ventas de este mes?'
+      },
+      1: {
+        title: 'La pregunta viaja',
+        desc: 'Del comerciante a DatIA, en lenguaje natural.',
+        announce: 'Paso 1 de 5. La pregunta viaja del comerciante a DatIA.'
+      },
+      2: {
+        title: 'La pregunta se vuelve SQL',
+        desc: 'DatIA la transforma en una consulta que la base de datos puede leer.',
+        announce: 'Paso 2 de 5. DatIA transforma la pregunta en SQL y la envía a la base de datos.'
+      },
+      3: {
+        title: 'La base de datos responde',
+        desc: 'La consulta recorre el servidor y devuelve el resultado.',
+        announce: 'Paso 3 de 5. La base de datos procesa la consulta y devuelve el resultado: 45.000 pesos.'
+      },
+      4: {
+        title: 'El resultado se vuelve respuesta',
+        desc: 'DatIA traduce el número a una frase clara para el comerciante.',
+        announce: 'Paso 4 de 5. DatIA transforma el resultado en una respuesta y la acerca al comerciante.'
+      },
+      5: {
+        title: 'Respuesta entregada',
+        desc: 'El comerciante recibe: este mes vendiste $45.000.',
+        announce: 'Paso 5 de 5. El comerciante recibe la respuesta: este mes vendiste 45.000 pesos.'
+      }
+    };
+
+    const state = {
+      stage: 0,
+      stageStart: 0,
+      lastAdvanceAt: 0,
+      aiGlow: 0,
+      dbGlow: 0,
+    };
+
+    const FLOW_BLOCKS = { 1: 'question', 2: 'sql', 3: 'result', 4: 'answer' };
+    const TRAVEL_DURATION = 1.35;
+
+    const easeInOutCubic = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const clamp = THREE.MathUtils.clamp;
+    const damp = THREE.MathUtils.damp;
+    const smoothstep = THREE.MathUtils.smoothstep;
+
+    function swapCopy(el, text) {
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('swap-in');
+      void el.offsetWidth;
+      el.classList.add('swap-in');
+    }
+
+    function updateSteps(stage) {
+      const current = Math.min(5, Math.max(1, stage === 0 ? 1 : stage));
+      stepEls.forEach((step) => {
+        const stepNumber = Number(step.dataset.step);
+        const done = stage === 5 ? stepNumber <= 5 : stepNumber < current;
+        const isCurrent = stage === 5 ? stepNumber === 5 : stepNumber === current;
+        step.classList.toggle('is-current', isCurrent);
+        step.classList.toggle('is-done', done && !isCurrent);
+        if (isCurrent) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+    }
+
+    function updateControls(stage) {
+      startBtn.hidden = stage !== 0;
+      nextBtn.hidden = stage === 0 || stage === 5;
+      restartBtn.hidden = stage === 0;
+      restartBtn.classList.toggle('btn-primary', stage === 5);
+      restartBtn.classList.toggle('btn-ghost', stage !== 5);
+    }
+
+    function setStage(stage) {
+      if (stage < 0 || stage > 5) return;
+      state.stage = stage;
+      state.stageStart = clock.elapsedTime;
+      document.body.classList.remove('stage-0', 'stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5');
+      document.body.classList.add(`stage-${stage}`);
+      document.body.dataset.stage = String(stage);
+
+      const data = STAGES[stage];
+      swapCopy(stageIndexEl, String(stage));
+      swapCopy(stageKickerEl, stage === 0 ? 'Listo para consultar' : `Paso ${stage} de 5`);
+      swapCopy(stageTitleEl, data.title);
+      swapCopy(stageDescEl, data.desc);
+      announcer.textContent = data.announce;
+
+      updateSteps(stage);
+      updateControls(stage);
+
+      refs.labels.questionBubble.object.visible = true;
+      refs.labels.answerBubble.object.visible = stage === 5;
+      refs.labels.answerBubble.el.classList.toggle('is-on', stage === 5);
+
+      if (mobileAnswer) {
+        mobileAnswer.hidden = stage !== 5;
+        mobileAnswer.classList.toggle('is-on', stage === 5);
+      }
+
+      const active = FLOW_BLOCKS[stage] || null;
+      const outgoing = {
+        2: 'question',
+        3: 'sql',
+        4: 'result',
+        5: 'answer'
+      }[stage] || null;
+
+      Object.entries(refs.blocks).forEach(([name, block]) => {
+        const isActive = name === active;
+        const isOutgoing = name === outgoing;
+        block.object.visible = isActive || isOutgoing;
+        block.el.classList.toggle('is-on', isActive);
+        block.el.style.zIndex = isActive ? '26' : '18';
+        if (isOutgoing) {
+          const end = block.path.getPointAt(1);
+          block.object.position.copy(end);
+        }
+      });
+
+      if (active) {
+        const block = refs.blocks[active];
+        block.object.position.copy(block.path.getPointAt(0));
+      }
+
+      if (stage === 5) {
+        requestAnimationFrame(() => restartBtn.focus({ preventScroll: true }));
+      }
+    }
+
+    function advance() {
+      const now = performance.now();
+      if (now - state.lastAdvanceAt < 260) return;
+      state.lastAdvanceAt = now;
+      if (state.stage < 5) setStage(state.stage + 1);
+    }
+
+    function restartPresentation() {
+      state.lastAdvanceAt = performance.now();
+      setStage(0);
+      requestAnimationFrame(() => startBtn.focus({ preventScroll: true }));
+    }
+
+    /* ---------- camera and viewport ---------- */
+    function updateViewport() {
+      const w = app.clientWidth;
+      const h = app.clientHeight;
+      viewport.w = w;
+      viewport.h = h;
+      const aspect = w / h;
+
+      renderer.setSize(w, h, false);
+      labelRenderer.setSize(w, h);
+      camera.aspect = aspect;
+
+      let scale = 1;
+      let targetY = 2.15;
+      if (aspect < 0.82) {
+        camera.fov = 50;
+        camera.position.set(0.4, 13, 24);
+        scale = 0.86;
+        targetY = 2.2;
+      } else if (aspect < 1.25) {
+        camera.fov = 42;
+        camera.position.set(0.4, 9.5, 22);
+        scale = 0.85;
+        targetY = 2.3;
+      } else {
+        camera.fov = 32;
+        camera.position.set(0.4, 7.0, 17.5);
+        scale = 1;
+        targetY = 2.15;
+      }
+      camera.updateProjectionMatrix();
+      camera.lookAt(0, targetY, 0.1);
+      world.scale.setScalar(scale);
+      if (refs.labels.dbLabel) {
+        refs.labels.dbLabel.object.position.y = aspect < 0.82 ? 1.0 : aspect < 1.25 ? 6.2 : 5.2;
+      }
+    }
+
+    /* ---------- platform ---------- */
+    function buildPlatform() {
+      const base = rounded(15.9, 0.72, 10.1, 0.34, '#c98d5d', { roughness: 0.9 });
+      add(world, base, 0, -0.38, 0);
+      const rim = rounded(16.05, 0.14, 10.25, 0.2, '#e0b98b', { roughness: 0.82, cast: false });
+      add(world, rim, 0, -0.04, 0);
+      const top = rounded(15.55, 0.16, 9.75, 0.22, '#f7e8ce', { roughness: 0.88 });
+      add(world, top, 0, 0.02, 0);
+      const frontLip = rounded(15.3, 0.18, 0.28, 0.08, '#d7a473', { roughness: 0.8, cast: false });
+      add(world, frontLip, 0, 0.08, 4.98);
+
+      const seamMat = new THREE.MeshBasicMaterial({
+        color: '#b9895c',
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false
+      });
+      for (let x = -7; x <= 7; x += 2) {
+        const seam = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.012, 9.5), seamMat);
+        seam.position.set(x, 0.106, 0);
+        world.add(seam);
+      }
+      for (let z = -4.4; z <= 4.4; z += 2.2) {
+        const seam = new THREE.Mesh(new THREE.BoxGeometry(15.3, 0.012, 0.015), seamMat);
+        seam.position.set(0, 0.106, z);
+        world.add(seam);
+      }
+
+      // User station: warm shop mat.
+      const userDisc = cylinder(1.98, 2.08, 0.08, '#c76b4e', { segments: 48, roughness: 0.85 });
+      add(world, userDisc, -4.8, 0.1, 0.8);
+      const userInset = cylinder(1.62, 1.68, 0.09, '#e6c69c', { segments: 48, roughness: 0.9, cast: false });
+      add(world, userInset, -4.8, 0.13, 0.8);
+      const userRing = torus(1.74, 0.018, '#b35c43', {
+        radialSegments: 4,
+        tubularSegments: 64,
+        emissive: '#b35c43',
+        emissiveIntensity: 0.12,
+        cast: false
+      });
+      add(world, userRing, -4.8, 0.19, 0.8);
+      userRing.rotation.x = Math.PI / 2;
+
+      // AI station: cool central dais.
+      const aiDisc = cylinder(2.12, 2.24, 0.1, '#0f5560', { segments: 56, roughness: 0.46, metalness: 0.12 });
+      add(world, aiDisc, 0, 0.11, 0.2);
+      const aiInset = cylinder(1.78, 1.84, 0.11, '#0a2631', { segments: 56, roughness: 0.42, metalness: 0.16 });
+      add(world, aiInset, 0, 0.14, 0.2);
+      const aiRing = torus(1.9, 0.02, P.cyan, {
+        radialSegments: 6,
+        tubularSegments: 80,
+        emissive: P.cyan,
+        emissiveIntensity: 0.7,
+        cast: false
+      });
+      add(world, aiRing, 0, 0.2, 0.2);
+      aiRing.rotation.x = Math.PI / 2;
+      const aiRingInner = torus(1.42, 0.012, P.amber, {
+        radialSegments: 4,
+        tubularSegments: 64,
+        emissive: P.amber,
+        emissiveIntensity: 0.5,
+        cast: false
+      });
+      add(world, aiRingInner, 0, 0.205, 0.2);
+      aiRingInner.rotation.x = Math.PI / 2;
+
+      // DB station: amber dais.
+      const dbDisc = cylinder(1.98, 2.08, 0.08, '#8a5a2e', { segments: 48, roughness: 0.72, metalness: 0.08 });
+      add(world, dbDisc, 4.8, 0.1, 0.6);
+      const dbInset = cylinder(1.62, 1.68, 0.09, '#c58b4a', { segments: 48, roughness: 0.66, metalness: 0.1, cast: false });
+      add(world, dbInset, 4.8, 0.13, 0.6);
+      const dbRing = torus(1.74, 0.018, P.gold, {
+        radialSegments: 4,
+        tubularSegments: 64,
+        emissive: P.gold,
+        emissiveIntensity: 0.4,
+        cast: false
+      });
+      add(world, dbRing, 4.8, 0.19, 0.6);
+      dbRing.rotation.x = Math.PI / 2;
+
+      // Connecting paths on the floor.
+      const pathUserAi = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-3.4, 0.2, 0.95),
+        new THREE.Vector3(-2.1, 0.2, 0.55),
+        new THREE.Vector3(-1.05, 0.2, 0.35)
+      ], false, 'catmullrom', 0.4);
+      const pathAiDb = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.05, 0.2, 0.35),
+        new THREE.Vector3(2.4, 0.2, 0.48),
+        new THREE.Vector3(3.4, 0.2, 0.75)
+      ], false, 'catmullrom', 0.4);
+      const pathMat = new THREE.MeshBasicMaterial({
+        color: '#5bd9d4',
+        transparent: true,
+        opacity: 0.35,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      [pathUserAi, pathAiDb].forEach((curve) => {
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 42, 0.018, 4, false), pathMat);
+        world.add(tube);
+      });
+      const nodeA = sphere(0.06, '#7ff4ee', { widthSegments: 8, heightSegments: 6, emissive: '#5be4de', emissiveIntensity: 1.3, cast: false });
+      add(world, nodeA, -1.05, 0.24, 0.35);
+      const nodeB = nodeA.clone();
+      add(world, nodeB, 1.05, 0.24, 0.35);
+
+      // Soft contact shadows for the three stations.
+      contactShadow(world, 4.6, 0.42, 0.03).position.set(-4.8, 0.03, 0.8);
+      contactShadow(world, 5.0, 0.4, 0.03).position.set(0, 0.03, 0.2);
+      contactShadow(world, 4.6, 0.42, 0.03).position.set(4.8, 0.03, 0.6);
+    }
+
+    /* ---------- user ---------- */
+    function buildUser() {
+      const root = makeGroup(world, -4.8, 0.16, 0.8);
+      root.rotation.y = 0.5;
+      const rig = { root };
+
+      // shoes and legs
+      [-0.22, 0.22].forEach((x) => {
+        const shoe = rounded(0.3, 0.17, 0.48, 0.08, '#4a3730', { roughness: 0.5 });
+        add(root, shoe, x, 0.09, 0.06);
+        const leg = rounded(0.23, 0.62, 0.27, 0.09, P.trouser, { roughness: 0.88 });
+        add(root, leg, x, 0.52, 0.02);
+      });
+
+      const torso = rounded(0.94, 1.02, 0.58, 0.27, '#d98b52', { roughness: 0.82 });
+      add(root, torso, 0, 1.26, 0);
+      const torsoBand = rounded(0.96, 0.12, 0.6, 0.05, '#b96d40', { cast: false });
+      add(root, torsoBand, 0, 0.82, 0.01);
+
+      // apron
+      const apron = rounded(0.58, 0.64, 0.045, 0.09, '#587466', { roughness: 0.9 });
+      add(root, apron, 0, 1.0, 0.305);
+      const bib = rounded(0.36, 0.35, 0.045, 0.07, '#587466', { roughness: 0.9 });
+      add(root, bib, 0, 1.46, 0.3);
+      const pocket = rounded(0.25, 0.16, 0.024, 0.04, '#d7c3a2', { roughness: 0.9, cast: false });
+      add(root, pocket, 0, 0.94, 0.334);
+      const strapL = rounded(0.05, 0.42, 0.032, 0.018, '#d7c3a2', { cast: false });
+      add(root, strapL, -0.155, 1.49, 0.32);
+      strapL.rotation.z = -0.15;
+      const strapR = strapL.clone();
+      add(root, strapR, 0.155, 1.49, 0.32);
+      strapR.rotation.z = 0.15;
+      const tieL = rounded(0.18, 0.055, 0.04, 0.02, '#d7c3a2', { cast: false });
+      add(root, tieL, -0.31, 1.03, 0.23);
+      tieL.rotation.z = 0.3;
+      const tieR = tieL.clone();
+      add(root, tieR, 0.31, 1.03, 0.23);
+      tieR.rotation.z = -0.3;
+      const collar = rounded(0.3, 0.08, 0.04, 0.03, '#e6d3b2', { roughness: 0.85, cast: false });
+      add(root, collar, 0, 1.73, 0.26);
+
+      // arms
+      const armL = makeGroup(root, -0.54, 1.62, 0.02);
+      const upperL = rounded(0.19, 0.5, 0.19, 0.08, '#d98b52', { roughness: 0.82 });
+      add(armL, upperL, -0.02, -0.23, 0);
+      const foreL = rounded(0.15, 0.43, 0.15, 0.07, P.skin, { roughness: 0.72 });
+      add(armL, foreL, -0.05, -0.62, 0.03);
+      const handL = sphere(0.1, P.skin, { widthSegments: 12, heightSegments: 8 });
+      add(armL, handL, -0.06, -0.85, 0.05);
+      armL.rotation.z = 0.28;
+
+      const armR = makeGroup(root, 0.54, 1.62, 0.02);
+      const upperR = rounded(0.19, 0.5, 0.19, 0.08, '#d98b52', { roughness: 0.82 });
+      add(armR, upperR, 0.02, -0.23, 0);
+      const foreR = rounded(0.15, 0.43, 0.15, 0.07, P.skin, { roughness: 0.72 });
+      add(armR, foreR, 0.04, -0.58, 0.09);
+      const handR = sphere(0.1, P.skin, { widthSegments: 12, heightSegments: 8 });
+      add(armR, handR, 0.05, -0.8, 0.17);
+      armR.rotation.z = -0.38;
+
+      // neck / head
+      const neck = cylinder(0.13, 0.15, 0.17, P.skin, { segments: 12, roughness: 0.75 });
+      add(root, neck, 0, 1.83, 0);
+      const headGroup = makeGroup(root, 0, 2.11, 0.01);
+      const head = sphere(0.42, P.skin, { widthSegments: 20, heightSegments: 16, roughness: 0.72 });
+      head.scale.set(1, 1.04, 0.96);
+      headGroup.add(head);
+      const earL = sphere(0.09, P.skinWarm, { widthSegments: 10, heightSegments: 8 });
+      add(headGroup, earL, -0.4, 0.01, 0.01);
+      const earR = earL.clone();
+      add(headGroup, earR, 0.4, 0.01, 0.01);
+
+      const hairCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.438, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        new THREE.MeshStandardMaterial({ color: P.hair, roughness: 0.9 })
+      );
+      hairCap.castShadow = true;
+      hairCap.position.set(0, 0.04, -0.015);
+      hairCap.rotation.x = -0.04;
+      headGroup.add(hairCap);
+
+      const bun = sphere(0.22, P.hair, { widthSegments: 14, heightSegments: 10, roughness: 0.92 });
+      add(headGroup, bun, 0, 0.37, -0.22);
+      const bunTie = torus(0.17, 0.026, '#bd6e50', { radialSegments: 6, tubularSegments: 18, cast: false });
+      add(headGroup, bunTie, 0, 0.3, -0.26);
+      bunTie.rotation.x = Math.PI / 2;
+
+      // face
+      const faceGroup = makeGroup(headGroup, 0, 0, 0.01);
+      const eyeL = makeGroup(faceGroup, -0.145, 0.03, 0.398);
+      const eyeWhiteL = sphere(0.068, '#fffaf0', { widthSegments: 12, heightSegments: 8, cast: false });
+      eyeWhiteL.scale.set(1, 1.1, 0.55);
+      eyeL.add(eyeWhiteL);
+      const pupilL = sphere(0.033, '#3c2a20', { widthSegments: 10, heightSegments: 8, cast: false });
+      add(eyeL, pupilL, 0.006, 0.003, 0.06);
+      const eyeR = makeGroup(faceGroup, 0.145, 0.03, 0.398);
+      const eyeWhiteR = eyeWhiteL.clone();
+      eyeR.add(eyeWhiteR);
+      const pupilR = pupilL.clone();
+      add(eyeR, pupilR, -0.006, 0.003, 0.06);
+
+      const browL = rounded(0.13, 0.025, 0.025, 0.012, P.hair, { cast: false });
+      add(faceGroup, browL, -0.145, 0.135, 0.414);
+      browL.rotation.z = -0.08;
+      const browR = browL.clone();
+      add(faceGroup, browR, 0.145, 0.135, 0.414);
+      browR.rotation.z = 0.08;
+
+      const glassesL = torus(0.105, 0.013, '#4a3326', { radialSegments: 6, tubularSegments: 22, cast: false });
+      add(faceGroup, glassesL, -0.145, 0.03, 0.422);
+      const glassesR = glassesL.clone();
+      add(faceGroup, glassesR, 0.145, 0.03, 0.422);
+      const bridge = rounded(0.12, 0.018, 0.018, 0.008, '#4a3326', { cast: false });
+      add(faceGroup, bridge, 0, 0.045, 0.43);
+      const templeL = rounded(0.015, 0.015, 0.32, 0.007, '#4a3326', { cast: false });
+      add(faceGroup, templeL, -0.252, 0.04, 0.25);
+      templeL.rotation.y = 0.22;
+      const templeR = templeL.clone();
+      add(faceGroup, templeR, 0.252, 0.04, 0.25);
+      templeR.rotation.y = -0.22;
+
+      const nose = sphere(0.06, P.skinWarm, { widthSegments: 10, heightSegments: 8, cast: false });
+      add(faceGroup, nose, 0, -0.07, 0.435);
+      nose.scale.set(0.86, 1, 0.9);
+      const mouth = torus(0.085, 0.012, '#8a4f3d', {
+        radialSegments: 6,
+        tubularSegments: 16,
+        arc: Math.PI,
+        cast: false
+      });
+      add(faceGroup, mouth, 0, -0.19, 0.424);
+      mouth.rotation.z = Math.PI;
+
+      const cheekL = sphere(0.065, '#e8ad86', { widthSegments: 8, heightSegments: 6, cast: false, transparent: true, opacity: 0.55 });
+      add(faceGroup, cheekL, -0.23, -0.08, 0.41);
+      cheekL.scale.set(1, 0.65, 0.25);
+      const cheekR = cheekL.clone();
+      add(faceGroup, cheekR, 0.23, -0.08, 0.41);
+
+      rig.torso = torso;
+      rig.headGroup = headGroup;
+      rig.eyeL = eyeL;
+      rig.eyeR = eyeR;
+      rig.armL = armL;
+      rig.armR = armR;
+      rig.baseArmL = armL.rotation.z;
+      rig.baseArmR = armR.rotation.z;
+      refs.user = rig;
+
+      // A small shop crate and plant give the user a counter-less shop context.
+      const crate = makeGroup(world, -6.25, 0.12, 1.7);
+      crate.rotation.y = -0.18;
+      const crateBody = rounded(0.9, 0.62, 0.72, 0.05, '#c28b58', { roughness: 0.9 });
+      add(crate, crateBody, 0, 0.31, 0);
+      const crateTape = rounded(0.1, 0.64, 0.74, 0.02, '#e7cb9d', { cast: false });
+      add(crate, crateTape, 0, 0.31, 0);
+      const jarA = cylinder(0.13, 0.15, 0.3, '#d96d4f', { segments: 12, roughness: 0.55 });
+      add(crate, jarA, -0.22, 0.76, 0.05);
+      const jarB = cylinder(0.12, 0.14, 0.26, '#e8af55', { segments: 12, roughness: 0.55 });
+      add(crate, jarB, 0.16, 0.74, -0.03);
+      const plant = makeGroup(world, -3.45, 0.12, 1.8);
+      const pot = cylinder(0.2, 0.25, 0.28, '#d9825e', { segments: 14 });
+      add(plant, pot, 0, 0.14, 0);
+      for (let i = 0; i < 5; i += 1) {
+        const leaf = sphere(0.16, i % 2 ? '#789568' : '#89a474', { widthSegments: 8, heightSegments: 6, flatShading: true });
+        const angle = (i / 5) * Math.PI * 2;
+        add(plant, leaf, Math.cos(angle) * 0.13, 0.4 + (i % 2) * 0.12, Math.sin(angle) * 0.13);
+        leaf.scale.set(0.7, 1.28, 0.45);
+        leaf.rotation.z = Math.cos(angle) * 0.45;
+        leaf.rotation.x = Math.sin(angle) * 0.3;
+      }
+
+      return rig;
+    }
+
+    /* ---------- AI ---------- */
+    function buildAI() {
+      const root = makeGroup(world, 0, 0.16, 0.2);
+      root.rotation.y = -Math.PI / 2;
+      root.scale.setScalar(1.05);
+
+      const feet = [];
+      [-0.27, 0.27].forEach((z) => {
+        const leg = rounded(0.26, 0.58, 0.28, 0.09, '#164b5a', { roughness: 0.64 });
+        add(root, leg, 0, 0.41, z);
+        const foot = rounded(0.45, 0.18, 0.36, 0.08, '#0d3540', { roughness: 0.55 });
+        add(root, foot, 0.06, 0.11, z);
+        const toe = rounded(0.1, 0.12, 0.28, 0.04, P.amber, { emissive: P.amber, emissiveIntensity: 0.25, roughness: 0.5 });
+        add(root, toe, 0.25, 0.11, z);
+        feet.push(foot);
+      });
+
+      const hips = rounded(0.72, 0.24, 0.64, 0.1, '#0d2f39', { roughness: 0.55 });
+      add(root, hips, 0, 0.78, 0);
+      const torso = rounded(1.12, 1.16, 0.9, 0.27, '#f3e4ca', { roughness: 0.55 });
+      add(root, torso, 0, 1.42, 0);
+
+      const chestPanel = rounded(0.07, 0.82, 0.68, 0.08, '#0c3039', { roughness: 0.44 });
+      add(root, chestPanel, 0.56, 1.4, 0);
+      const coreRing = torus(0.19, 0.035, P.amber, {
+        radialSegments: 8,
+        tubularSegments: 30,
+        emissive: P.amber,
+        emissiveIntensity: 1.6,
+        cast: false
+      });
+      add(root, coreRing, 0.63, 1.48, 0);
+      coreRing.rotation.y = Math.PI / 2;
+      const core = sphere(0.105, '#ffe0a3', {
+        widthSegments: 14,
+        heightSegments: 10,
+        emissive: '#ffb650',
+        emissiveIntensity: 2.6,
+        cast: false
+      });
+      add(root, core, 0.65, 1.48, 0);
+      const coreGlow = glowSprite('#ffb752', 0.85, 0.5);
+      add(root, coreGlow, 0.66, 1.48, 0.05);
+
+      [-0.22, 0.22].forEach((z) => {
+        const chestVent = rounded(0.035, 0.22, 0.04, 0.015, '#2b7c82', { cast: false });
+        add(root, chestVent, 0.605, 1.07, z);
+      });
+      const belt = rounded(0.94, 0.13, 0.74, 0.05, '#1a535e', { roughness: 0.4 });
+      add(root, belt, 0, 0.9, 0);
+
+      const neck = cylinder(0.19, 0.22, 0.2, '#1b5662', { segments: 12, roughness: 0.5 });
+      add(root, neck, 0, 2.03, 0);
+      const headGroup = makeGroup(root, 0.12, 2.46, 0);
+      const head = rounded(0.94, 0.82, 0.86, 0.24, '#f4e6cf', { roughness: 0.5 });
+      add(headGroup, head, 0, 0, 0);
+      const visor = rounded(0.12, 0.43, 0.64, 0.08, '#061820', {
+        roughness: 0.22,
+        metalness: 0.45,
+        emissive: '#08363c',
+        emissiveIntensity: 0.55
+      });
+      add(headGroup, visor, 0.45, 0.02, 0);
+      const eyeL = rounded(0.045, 0.11, 0.13, 0.04, '#8ffdf6', {
+        emissive: '#55f7ee',
+        emissiveIntensity: 2.7,
+        roughness: 0.3,
+        cast: false
+      });
+      add(headGroup, eyeL, 0.52, 0.06, -0.17);
+      const eyeR = eyeL.clone();
+      add(headGroup, eyeR, 0.52, 0.06, 0.17);
+      const smile = rounded(0.03, 0.035, 0.2, 0.015, '#4cd8d2', {
+        emissive: '#40d6cf',
+        emissiveIntensity: 1.2,
+        cast: false
+      });
+      add(headGroup, smile, 0.52, -0.17, 0);
+
+      [-0.47, 0.47].forEach((z) => {
+        const ear = cylinder(0.15, 0.15, 0.08, '#1b5862', { segments: 16, roughness: 0.45 });
+        add(headGroup, ear, 0, 0.02, z);
+        ear.rotation.x = Math.PI / 2;
+        const earRing = torus(0.1, 0.018, P.cyan, {
+          radialSegments: 6,
+          tubularSegments: 20,
+          emissive: P.cyan,
+          emissiveIntensity: 0.8,
+          cast: false
+        });
+        add(headGroup, earRing, 0, 0.02, z + (z > 0 ? 0.05 : -0.05));
+        earRing.rotation.x = Math.PI / 2;
+      });
+
+      const antenna = cylinder(0.018, 0.026, 0.34, '#2b7079', { segments: 8 });
+      add(headGroup, antenna, 0, 0.58, 0);
+      const antennaTip = sphere(0.085, '#ffd480', {
+        widthSegments: 12,
+        heightSegments: 8,
+        emissive: '#ffb54d',
+        emissiveIntensity: 2.3,
+        cast: false
+      });
+      add(headGroup, antennaTip, 0, 0.78, 0);
+      const antennaGlow = glowSprite('#ffc46f', 0.68, 0.42);
+      add(headGroup, antennaGlow, 0, 0.78, 0.02);
+
+      const armR = makeGroup(root, 0.1, 2.05, 0.53);
+      const shoulderR = sphere(0.17, '#143f49', { widthSegments: 12, heightSegments: 8, roughness: 0.45 });
+      armR.add(shoulderR);
+      const upperR = rounded(0.2, 0.52, 0.2, 0.08, '#f0dfc4', { roughness: 0.55 });
+      add(armR, upperR, 0, -0.28, 0);
+      const elbowR = sphere(0.13, '#1a5560', { widthSegments: 10, heightSegments: 8, roughness: 0.4 });
+      add(armR, elbowR, 0, -0.57, 0);
+      const foreR = rounded(0.18, 0.46, 0.18, 0.07, '#e7d3b5', { roughness: 0.55 });
+      add(armR, foreR, 0, -0.82, 0);
+      const handR = sphere(0.14, '#1a5560', { widthSegments: 10, heightSegments: 8, roughness: 0.4 });
+      add(armR, handR, 0, -1.1, 0);
+      armR.rotation.z = 0.18;
+
+      const armL = makeGroup(root, 0.1, 2.05, -0.53);
+      const shoulderL = shoulderR.clone();
+      armL.add(shoulderL);
+      const upperL = rounded(0.2, 0.52, 0.2, 0.08, '#f0dfc4', { roughness: 0.55 });
+      add(armL, upperL, 0, -0.28, 0);
+      const elbowL = elbowR.clone();
+      add(armL, elbowL, 0, -0.57, 0);
+      const foreL = rounded(0.18, 0.46, 0.18, 0.07, '#e7d3b5', { roughness: 0.55 });
+      add(armL, foreL, 0, -0.82, 0);
+      const handL = sphere(0.14, '#1a5560', { widthSegments: 10, heightSegments: 8, roughness: 0.4 });
+      add(armL, handL, 0, -1.1, 0);
+      armL.rotation.z = -0.28;
+
+      const haloA = torus(1.08, 0.012, P.cyan, {
+        radialSegments: 4,
+        tubularSegments: 64,
+        emissive: P.cyan,
+        emissiveIntensity: 0.5,
+        transparent: true,
+        opacity: 0.42,
+        cast: false
+      });
+      add(root, haloA, 0, 1.65, 0);
+      haloA.rotation.x = Math.PI / 2;
+      const haloB = torus(0.82, 0.01, P.amber, {
+        radialSegments: 4,
+        tubularSegments: 56,
+        emissive: P.amber,
+        emissiveIntensity: 0.6,
+        transparent: true,
+        opacity: 0.38,
+        cast: false
+      });
+      add(root, haloB, 0, 2.35, 0);
+      haloB.rotation.x = Math.PI / 2;
+
+      const processingRing = torus(1.7, 0.02, P.cyan, {
+        radialSegments: 6,
+        tubularSegments: 72,
+        emissive: P.cyan,
+        emissiveIntensity: 1.2,
+        transparent: true,
+        opacity: 0.6,
+        cast: false
+      });
+      add(root, processingRing, 0, 3.85, 0);
+      processingRing.rotation.x = Math.PI / 2;
+      const processingGlow = glowSprite(P.cyan, 2.6, 0.14);
+      add(root, processingGlow, 0, 3.85, 0.1);
+
+      const robotGlow = glowSprite('#54e3dd', 2.8, 0.08);
+      add(root, robotGlow, 0, 1.5, 0);
+
+      const rig = {
+        root,
+        torso,
+        headGroup,
+        eyeL,
+        eyeR,
+        core,
+        coreRing,
+        antennaTip,
+        armR,
+        armL,
+        haloA,
+        haloB,
+        processingRing,
+        processingGlow,
+        feet
+      };
+      refs.ai = rig;
+      return rig;
+    }
+
+    /* ---------- database ---------- */
+    function buildDB() {
+      const root = makeGroup(world, 4.8, 0.1, 0.6);
+      root.rotation.y = -0.2;
+
+      const plinth = rounded(2.8, 0.3, 1.9, 0.08, '#3b2416', { roughness: 0.7, metalness: 0.08 });
+      add(root, plinth, 0, 0.15, 0);
+      const back = rounded(2.4, 3.4, 0.24, 0.08, '#3a2416', { roughness: 0.72, metalness: 0.06 });
+      add(root, back, 0, 1.9, -0.55);
+      const sideL = rounded(0.18, 3.4, 1.3, 0.05, '#5a3a22', { roughness: 0.62, metalness: 0.12 });
+      add(root, sideL, -1.1, 1.9, 0);
+      const sideR = sideL.clone();
+      add(root, sideR, 1.1, 1.9, 0);
+      const topCap = rounded(2.62, 0.22, 1.5, 0.06, '#6b4428', { roughness: 0.56, metalness: 0.16 });
+      add(root, topCap, 0, 3.6, 0);
+      const topEdge = rounded(2.5, 0.035, 1.38, 0.015, P.gold, {
+        emissive: P.gold,
+        emissiveIntensity: 0.45,
+        cast: false
+      });
+      add(root, topEdge, 0, 3.72, 0);
+      const bottomCap = rounded(2.5, 0.18, 1.4, 0.05, '#4a2d1b', { roughness: 0.7 });
+      add(root, bottomCap, 0, 0.32, 0);
+
+      const disks = [];
+      [2.62, 1.82, 1.02].forEach((y, index) => {
+        const group = makeGroup(root, 0, y, 0.22);
+        const disk = cylinder(0.78, 0.78, 0.32, '#8a5a2e', { segments: 32, roughness: 0.52, metalness: 0.16 });
+        disk.rotation.x = Math.PI / 2;
+        group.add(disk);
+        const face = cylinder(0.62, 0.62, 0.025, '#2f1c10', { segments: 32, roughness: 0.5, metalness: 0.2 });
+        face.rotation.x = Math.PI / 2;
+        add(group, face, 0, 0, 0.17);
+        const rim = torus(0.74, 0.025, P.gold, {
+          radialSegments: 6,
+          tubularSegments: 48,
+          emissive: P.gold,
+          emissiveIntensity: 0.35,
+          metalness: 0.3,
+          roughness: 0.35,
+          cast: false
+        });
+        add(group, rim, 0, 0, 0.18);
+        const notch = rounded(0.2, 0.055, 0.03, 0.015, P.amber, {
+          emissive: P.amber,
+          emissiveIntensity: 0.9,
+          cast: false
+        });
+        add(group, notch, 0.3, 0, 0.2);
+        const dot = sphere(0.045, P.amber, {
+          widthSegments: 8,
+          heightSegments: 6,
+          emissive: P.amber,
+          emissiveIntensity: 1.2,
+          cast: false
+        });
+        add(group, dot, -0.3, 0, 0.2);
+        disks.push({ group, disk, face, rim, notch, dot, index });
+      });
+
+      const screen = rounded(1.58, 0.42, 0.08, 0.04, '#071b23', {
+        roughness: 0.3,
+        metalness: 0.24,
+        emissive: '#0b3a3c',
+        emissiveIntensity: 0.35
+      });
+      add(root, screen, 0, 3.27, 0.67);
+      const scanLine = rounded(1.22, 0.035, 0.02, 0.014, P.amber, {
+        emissive: P.amber,
+        emissiveIntensity: 1.5,
+        transparent: true,
+        opacity: 0.9,
+        cast: false
+      });
+      add(root, scanLine, 0, 3.27, 0.72);
+
+      const lamps = [];
+      for (let i = 0; i < 5; i += 1) {
+        const lamp = sphere(0.045, i === 2 ? P.cyan : P.amber, {
+          widthSegments: 8,
+          heightSegments: 6,
+          emissive: i === 2 ? P.cyan : P.amber,
+          emissiveIntensity: 1.4,
+          cast: false
+        });
+        add(root, lamp, -0.56 + i * 0.28, 3.87, 0.32);
+        lamps.push(lamp);
+      }
+
+      const dbGlow = glowSprite(P.amber, 2.6, 0.14);
+      add(root, dbGlow, 0, 2.1, 0.95);
+      const baseGlow = glowSprite(P.amber, 1.5, 0.18);
+      add(root, baseGlow, 0, 0.35, 0.8);
+
+      const rig = {
+        root,
+        disks,
+        screen,
+        scanLine,
+        lamps,
+        dbGlow,
+        baseGlow,
+        processing: 0
+      };
+      refs.db = rig;
+      return rig;
+    }
+
+    /* ---------- ambient data and dust ---------- */
+    function makePoints(count, texture, color, size, opacity, additive = true) {
+      const positions = new Float32Array(count * 3);
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const material = new THREE.PointsMaterial({
+        map: texture,
+        color,
+        size,
+        transparent: true,
+        opacity,
+        alphaTest: 0.02,
+        depthWrite: false,
+        blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+        sizeAttenuation: true
+      });
+      const points = new THREE.Points(geometry, material);
+      points.frustumCulled = false;
+      world.add(points);
+      return { points, positions, geometry, material };
+    }
+
+    function buildAmbient() {
+      const dustCount = reduceMotion ? 36 : 82;
+      const dust = makePoints(dustCount, glowTexture, '#ffe5b4', 0.11, 0.48);
+      const dustData = [];
+      for (let i = 0; i < dustCount; i += 1) {
+        const x = THREE.MathUtils.randFloat(-7, 7);
+        const y = THREE.MathUtils.randFloat(0.35, 5.2);
+        const z = THREE.MathUtils.randFloat(-4.2, 4.2);
+        dust.positions[i * 3] = x;
+        dust.positions[i * 3 + 1] = y;
+        dust.positions[i * 3 + 2] = z;
+        dustData.push({
+          baseX: x,
+          baseY: y,
+          baseZ: z,
+          phase: Math.random() * Math.PI * 2,
+          speed: THREE.MathUtils.randFloat(0.07, 0.2),
+          drift: THREE.MathUtils.randFloat(0.1, 0.3)
+        });
+      }
+      dust.geometry.attributes.position.needsUpdate = true;
+
+      const userRowCount = reduceMotion ? 18 : 42;
+      const userRows = makePoints(userRowCount, rowTexture, '#ffd08a', 0.28, 0.82, false);
+      const userRowData = [];
+      for (let i = 0; i < userRowCount; i += 1) {
+        userRowData.push({
+          baseX: THREE.MathUtils.randFloat(-6.3, -3.2),
+          baseZ: THREE.MathUtils.randFloat(0.7, 2.5),
+          phase: Math.random(),
+          speed: THREE.MathUtils.randFloat(0.035, 0.085),
+          sway: THREE.MathUtils.randFloat(0.12, 0.35)
+        });
+      }
+
+      const dbRowCount = reduceMotion ? 16 : 34;
+      const dbRows = makePoints(dbRowCount, rowTexture, '#ffc46b', 0.24, 0.76, false);
+      const dbRowData = [];
+      for (let i = 0; i < dbRowCount; i += 1) {
+        dbRowData.push({
+          baseX: THREE.MathUtils.randFloat(3.3, 6.3),
+          baseZ: THREE.MathUtils.randFloat(-0.2, 1.9),
+          phase: Math.random(),
+          speed: THREE.MathUtils.randFloat(0.025, 0.07),
+          radius: THREE.MathUtils.randFloat(0.15, 0.6),
+          spin: THREE.MathUtils.randFloat(0.15, 0.45)
+        });
+      }
+
+      const pathParticles = [];
+      const pathCurves = [
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-3.4, 0.24, 0.95),
+          new THREE.Vector3(-2.1, 0.24, 0.55),
+          new THREE.Vector3(-1.05, 0.24, 0.35)
+        ], false, 'catmullrom', 0.4),
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(1.05, 0.24, 0.35),
+          new THREE.Vector3(2.4, 0.24, 0.48),
+          new THREE.Vector3(3.4, 0.24, 0.75)
+        ], false, 'catmullrom', 0.4)
+      ];
+      pathCurves.forEach((curve, curveIndex) => {
+        const count = reduceMotion ? 10 : 24;
+        const system = makePoints(count, rowTexture, curveIndex === 0 ? P.cyan : P.gold, 0.18, 0.68, false);
+        const data = [];
+        for (let i = 0; i < count; i += 1) {
+          data.push({ offset: i / count + Math.random() * 0.01, speed: 0.045 + curveIndex * 0.012 });
+        }
+        pathParticles.push({ curve, system, data });
+      });
+
+      const orbs = [];
+      for (let i = 0; i < 3; i += 1) {
+        const orb = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.1 + (i % 2) * 0.035, 0),
+          new THREE.MeshStandardMaterial({
+            color: i === 1 ? P.amber : P.cyan,
+            emissive: i === 1 ? P.amber : P.cyan,
+            emissiveIntensity: 0.45,
+            roughness: 0.3,
+            metalness: 0.2,
+            transparent: true,
+            opacity: 0.72
+          })
+        );
+        orb.castShadow = false;
+        world.add(orb);
+        orbs.push({
+          mesh: orb,
+          base: new THREE.Vector3(
+            -1.5 + i * 1.5,
+            2.2 + (i % 2) * 1.1,
+            0.4 + (i % 2) * 0.9
+          ),
+          phase: i * 1.8 + 0.4,
+          speed: 0.3 + i * 0.08
+        });
+      }
+
+      const userAura = glowSprite('#ffc46f', 2.6, 0.1);
+      add(world, userAura, -4.8, 1.3, 0.8);
+      const crateAura = glowSprite('#ffc46f', 1.5, 0.12);
+      add(world, crateAura, -6.25, 0.9, 1.7);
+
+      refs.ambient = {
+        dust,
+        dustData,
+        userRows,
+        userRowData,
+        dbRows,
+        dbRowData,
+        pathParticles,
+        orbs
+      };
+    }
+
+    /* ---------- labels, bubbles and flow blocks ---------- */
+    function buildLabelsAndBlocks() {
+      const labels = refs.labels;
+      labels.questionBubble = attachLabel('questionBubble', refs.user.root, new THREE.Vector3(0, 5.55, 0.12));
+      labels.answerBubble = attachLabel('answerBubble', refs.user.root, new THREE.Vector3(0, 4.25, 0.12));
+      labels.answerBubble.object.visible = false;
+      labels.answerBubble.el.classList.remove('is-on');
+
+      labels.dbLabel = attachLabel('db', refs.db.root, new THREE.Vector3(0, 5.2, 0.2));
+
+      const pathUserToAi = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-4.15, 3.0, 1.05),
+        new THREE.Vector3(-2.2, 4.2, 0.55),
+        new THREE.Vector3(0, 4.2, 0.25)
+      ], false, 'catmullrom', 0.4);
+      const pathAiToDb = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 4.2, 0.25),
+        new THREE.Vector3(2.4, 4.2, 0.4),
+        new THREE.Vector3(4.8, 4.2, 0.6)
+      ], false, 'catmullrom', 0.4);
+      const pathDbToAi = new THREE.CatmullRomCurve3(
+        pathAiToDb.points.map((point) => point.clone()).reverse(),
+        false,
+        'catmullrom',
+        0.4
+      );
+      const pathAiToUser = new THREE.CatmullRomCurve3(
+        pathUserToAi.points.map((point) => point.clone()).reverse(),
+        false,
+        'catmullrom',
+        0.4
+      );
+
+      const blockSpecs = {
+        question: { template: 'flowQuestion', path: pathUserToAi },
+        sql: { template: 'flowSql', path: pathAiToDb },
+        result: { template: 'flowResult', path: pathDbToAi },
+        answer: { template: 'flowAnswer', path: pathAiToUser }
+      };
+
+      Object.entries(blockSpecs).forEach(([name, spec]) => {
+        const block = attachLabel(spec.template, flowLayer, spec.path.getPointAt(0));
+        block.path = spec.path;
+        block.object.visible = false;
+        block.el.classList.remove('is-on');
+        refs.blocks[name] = block;
+      });
+    }
+
+    /* ---------- lights ---------- */
+    function buildLighting() {
+      const hemi = new THREE.HemisphereLight('#fff3dd', '#7a5a3c', 1.15);
+      scene.add(hemi);
+
+      const key = new THREE.DirectionalLight('#ffe7c1', 2.45);
+      key.position.set(7, 12, 10);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.camera.left = -12;
+      key.shadow.camera.right = 12;
+      key.shadow.camera.top = 12;
+      key.shadow.camera.bottom = -9;
+      key.shadow.camera.near = 1;
+      key.shadow.camera.far = 38;
+      key.shadow.bias = -0.00045;
+      key.shadow.normalBias = 0.035;
+      scene.add(key);
+
+      const fill = new THREE.DirectionalLight('#bfe9e4', 0.68);
+      fill.position.set(-8, 7, 8);
+      scene.add(fill);
+
+      const warmPoint = new THREE.PointLight('#ffb76b', 10, 11, 2);
+      warmPoint.position.set(-4.8, 3.2, 2.4);
+      scene.add(warmPoint);
+
+      const cyanPoint = new THREE.PointLight('#54e3dd', 16, 10, 2);
+      cyanPoint.position.set(0, 4.2, 2.2);
+      scene.add(cyanPoint);
+
+      const amberPoint = new THREE.PointLight('#ffb45d', 14, 11, 2);
+      amberPoint.position.set(4.8, 3.4, 2.2);
+      scene.add(amberPoint);
+    }
+
+    /* ---------- updates ---------- */
+    function updateUser(t, stage, dt) {
+      const user = refs.user;
+      if (!user) return;
+      const breath = Math.sin(t * 1.25);
+      user.torso.scale.set(1 + breath * 0.006, 1 + breath * 0.014, 1);
+      user.torso.position.y = 1.26 + breath * 0.004;
+      user.root.position.y = 0.16 + breath * 0.004;
+
+      const lookingAtAi = stage >= 1 && stage <= 4;
+      const targetHeadY = lookingAtAi ? 0.14 : 0;
+      user.headGroup.rotation.y = damp(user.headGroup.rotation.y, targetHeadY, 3, dt);
+      user.headGroup.rotation.z = Math.sin(t * 0.75) * 0.014;
+      user.headGroup.rotation.x = damp(
+        user.headGroup.rotation.x,
+        stage === 5 ? 0.035 : -0.02 + Math.sin(t * 0.62) * 0.012,
+        4,
+        dt
+      );
+
+      user.armL.rotation.z = user.baseArmL + Math.sin(t * 0.7 + 0.4) * 0.026;
+      user.armL.rotation.x = Math.sin(t * 0.55) * 0.02;
+      user.armR.rotation.z = stage === 5
+        ? damp(user.armR.rotation.z, -0.5, 3, dt)
+        : user.baseArmR + Math.sin(t * 0.6) * 0.035;
+      user.armR.rotation.x = Math.sin(t * 0.5 + 1.2) * 0.03;
+
+      const blinkPhase = (t + 1.1) % 4.7;
+      let blink = 0;
+      if (blinkPhase < 0.17) blink = Math.sin((blinkPhase / 0.17) * Math.PI);
+      user.eyeL.scale.y = 1 - blink * 0.9;
+      user.eyeR.scale.y = 1 - blink * 0.9;
+    }
+
+    function updateAI(t, stage, at, dt) {
+      const ai = refs.ai;
+      if (!ai) return;
+      let target = 0;
+      if (stage === 1) target = smoothstep(at, 1.05, 1.7);
+      else if (stage === 2) target = 1;
+      else if (stage === 3) target = smoothstep(at, 1.05, 1.7);
+      else if (stage === 4) target = 1;
+      state.aiGlow = damp(state.aiGlow, target, 4, dt);
+      const p = state.aiGlow;
+
+      ai.root.position.y = 0.16 + Math.sin(t * 1.4) * 0.008 + p * 0.012;
+      ai.torso.scale.set(1 + Math.sin(t * 1.4) * 0.006, 1 + Math.sin(t * 1.4) * 0.011, 1);
+      ai.torso.rotation.z = Math.sin(t * 0.8) * 0.007;
+
+      const lookAtUser = stage === 1 || stage === 4;
+      const lookAtDb = stage === 2 || stage === 3;
+      const targetHeadY = lookAtUser ? -0.22 : lookAtDb ? 0.22 : 0;
+      ai.headGroup.rotation.y = damp(ai.headGroup.rotation.y, targetHeadY, 2.6, dt);
+      ai.headGroup.rotation.x = Math.sin(t * 0.7) * 0.015 + p * 0.02;
+      ai.headGroup.rotation.z = Math.sin(t * 1.1) * 0.012 + p * 0.035;
+
+      ai.armR.rotation.z = damp(ai.armR.rotation.z, 0.18, 3.5, dt);
+      ai.armL.rotation.z = damp(ai.armL.rotation.z, -0.28, 3.5, dt);
+      ai.armR.rotation.x = damp(ai.armR.rotation.x, -0.55 * p, 4, dt);
+      ai.armL.rotation.x = damp(ai.armL.rotation.x, 0.55 * p, 4, dt);
+      ai.armR.rotation.y = Math.sin(t * 1.8) * 0.04 * p;
+      ai.armL.rotation.y = -Math.sin(t * 1.8 + 0.4) * 0.04 * p;
+
+      ai.core.material.emissiveIntensity = 2.2 + p * 1.8 + Math.sin(t * 2.6) * 0.4;
+      ai.coreRing.material.emissiveIntensity = 1.25 + p * 0.9 + Math.sin(t * 2.3 + 0.7) * 0.35;
+      ai.antennaTip.material.emissiveIntensity = 1.7 + p * 0.9 + Math.sin(t * 1.8) * 0.55;
+      ai.eyeL.material.emissiveIntensity = 2.2 + p * 0.8 + Math.sin(t * 2.1) * 0.5;
+      ai.eyeR.material.emissiveIntensity = 2.2 + p * 0.8 + Math.sin(t * 2.1 + 0.2) * 0.5;
+
+      ai.haloA.rotation.z = t * 0.4;
+      ai.haloB.rotation.z = -t * 0.55;
+      ai.haloA.material.opacity = 0.28 + p * 0.3;
+      ai.haloB.material.opacity = 0.24 + p * 0.26;
+      ai.processingRing.rotation.z = t * 0.65;
+      ai.processingRing.scale.setScalar(0.92 + p * 0.12 + Math.sin(t * 2.4) * 0.02);
+      ai.processingRing.material.opacity = 0.16 + p * 0.58;
+      ai.processingGlow.material.opacity = 0.08 + p * 0.22;
+    }
+
+    function updateDB(t, stage, at, dt) {
+      const db = refs.db;
+      if (!db) return;
+      let target = 0;
+      if (stage === 2) target = smoothstep(at, 1.05, 1.7);
+      else if (stage === 3) target = 1;
+      state.dbGlow = damp(state.dbGlow, target, 4, dt);
+      const p = state.dbGlow;
+
+      db.disks.forEach((entry, index) => {
+        entry.group.rotation.z = t * (0.18 + p * 1.7) + index * 0.7;
+      });
+      db.scanLine.position.y = 3.27 + Math.sin(t * (1.2 + p * 2.6)) * 0.13;
+      db.scanLine.material.opacity = 0.42 + p * 0.48;
+      db.lamps.forEach((lamp, index) => {
+        const pulse = 0.5 + 0.5 * Math.sin(t * (2 + p * 3.2) - index * 0.8);
+        lamp.material.emissiveIntensity = 0.55 + pulse * (0.7 + p * 1.5);
+        lamp.scale.setScalar(0.92 + pulse * 0.16);
+      });
+      db.screen.material.emissiveIntensity = 0.3 + p * 0.4;
+      db.dbGlow.material.opacity = 0.1 + p * 0.12 + Math.sin(t * 1.7) * 0.02;
+      db.baseGlow.material.opacity = 0.12 + p * 0.08;
+    }
+
+    function updateFlowBlocks(t) {
+      const active = FLOW_BLOCKS[state.stage];
+      if (!active) return;
+      const block = refs.blocks[active];
+      if (!block) return;
+      const k = clamp((t - state.stageStart) / TRAVEL_DURATION, 0, 1);
+      const e = easeInOutCubic(k);
+      block.path.getPointAt(e, tmpVec);
+      if (k >= 1) {
+        tmpVec.y += Math.sin(t * 2.1) * 0.035;
+        tmpVec.x += Math.sin(t * 1.7) * 0.018;
+      }
+      const lift = viewport.w <= 560 ? 1.1 : viewport.w <= 860 ? 0.45 : 0;
+      tmpVec.y += lift;
+      block.object.position.copy(tmpVec);
+
+      if (viewport.w <= 860) {
+        block.object.getWorldPosition(tmpVec2);
+        tmpVec2.project(camera);
+        const screenX = (tmpVec2.x * 0.5 + 0.5) * viewport.w;
+        const card = block.el.querySelector('.flow-card');
+        const cardWidth = card ? card.offsetWidth : 240;
+        let shift = 0;
+        if (screenX - cardWidth / 2 < 10) shift = 10 - (screenX - cardWidth / 2);
+        if (screenX + cardWidth / 2 > viewport.w - 10) shift = (viewport.w - 10) - (screenX + cardWidth / 2);
+        block.el.style.setProperty('--flow-shift', `${shift.toFixed(1)}px`);
+      } else {
+        block.el.style.setProperty('--flow-shift', '0px');
+      }
+    }
+
+    function updateAmbient(t, dt) {
+      const ambient = refs.ambient;
+      if (!ambient) return;
+
+      const dustArr = ambient.dust.positions;
+      for (let i = 0; i < ambient.dustData.length; i += 1) {
+        const meta = ambient.dustData[i];
+        dustArr[i * 3] = meta.baseX + Math.sin(t * 0.11 * meta.drift + meta.phase) * 0.25;
+        dustArr[i * 3 + 1] = meta.baseY + Math.sin(t * 0.16 * meta.speed + meta.phase) * 0.32;
+        dustArr[i * 3 + 2] = meta.baseZ + Math.cos(t * 0.09 + meta.phase) * 0.15;
+      }
+      ambient.dust.geometry.attributes.position.needsUpdate = true;
+
+      const userArr = ambient.userRows.positions;
+      for (let i = 0; i < ambient.userRowData.length; i += 1) {
+        const meta = ambient.userRowData[i];
+        const u = (t * meta.speed + meta.phase) % 1;
+        userArr[i * 3] = meta.baseX + Math.sin(t * 0.8 + meta.phase * 7) * meta.sway;
+        userArr[i * 3 + 1] = 0.35 + u * 3.1;
+        userArr[i * 3 + 2] = meta.baseZ + Math.cos(t * 0.6 + meta.phase * 5) * meta.sway;
+      }
+      ambient.userRows.geometry.attributes.position.needsUpdate = true;
+
+      const dbArr = ambient.dbRows.positions;
+      for (let i = 0; i < ambient.dbRowData.length; i += 1) {
+        const meta = ambient.dbRowData[i];
+        const u = (t * meta.speed + meta.phase) % 1;
+        dbArr[i * 3] = meta.baseX + Math.cos(t * meta.spin + meta.phase * 8) * meta.radius;
+        dbArr[i * 3 + 1] = 0.55 + u * 3.05;
+        dbArr[i * 3 + 2] = meta.baseZ + Math.sin(t * meta.spin + meta.phase * 6) * meta.radius;
+      }
+      ambient.dbRows.geometry.attributes.position.needsUpdate = true;
+
+      ambient.pathParticles.forEach((system) => {
+        const arr = system.system.positions;
+        system.data.forEach((meta, index) => {
+          const u = (t * meta.speed + meta.offset) % 1;
+          system.curve.getPointAt(u, tmpVec);
+          arr[index * 3] = tmpVec.x;
+          arr[index * 3 + 1] = tmpVec.y + Math.sin(t * 3 + index) * 0.015;
+          arr[index * 3 + 2] = tmpVec.z;
+        });
+        system.system.geometry.attributes.position.needsUpdate = true;
+      });
+
+      ambient.orbs.forEach((orb) => {
+        orb.mesh.position.set(
+          orb.base.x + Math.sin(t * 0.2 + orb.phase) * 0.2,
+          orb.base.y + Math.sin(t * orb.speed + orb.phase) * 0.2,
+          orb.base.z + Math.cos(t * 0.16 + orb.phase) * 0.16
+        );
+        orb.mesh.rotation.x += dt * 0.3;
+        orb.mesh.rotation.y += dt * 0.4;
+      });
+    }
+
+    /* ---------- main loop ---------- */
+    let frameCount = 0;
+
+    function updateScene(t, dt) {
+      const stage = state.stage;
+      const at = t - state.stageStart;
+      updateUser(t, stage, dt);
+      updateAI(t, stage, at, dt);
+      updateDB(t, stage, at, dt);
+      updateFlowBlocks(t);
+      updateAmbient(t, dt);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      updateScene(t, dt);
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+      frameCount += 1;
+      if (frameCount === 3) {
+        window.__datiaReady = true;
+        requestAnimationFrame(() => loaderEl.classList.add('is-gone'));
+      }
+    }
+
+    /* ---------- boot ---------- */
+    buildPlatform();
+    buildUser();
+    buildAI();
+    buildDB();
+    buildAmbient();
+    buildLabelsAndBlocks();
+    buildLighting();
+
+    updateViewport();
+    state.stageStart = clock.elapsedTime;
+    setStage(0);
+    animate();
+
+    window.addEventListener('resize', updateViewport);
+
+    startBtn.addEventListener('click', advance);
+    nextBtn.addEventListener('click', advance);
+    restartBtn.addEventListener('click', restartPresentation);
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' && !startBtn.hidden) {
+        advance();
+      } else if (event.key === 'ArrowRight' && !nextBtn.hidden) {
+        advance();
+      } else if ((event.key === 'r' || event.key === 'R') && !restartBtn.hidden) {
+        restartPresentation();
+      }
+    });
+
+  </script>
+</body>
+</html>
