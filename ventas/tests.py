@@ -213,6 +213,151 @@ class CajaTests(CajaBaseTests):
             self.assertNotIn("fecha_modificacion", producto)
 
 
+class PaginacionCatalogoTests(CajaBaseTests):
+    def crear_productos(self, cantidad, desde=1, activo=True):
+        productos = []
+        for indice in range(desde, desde + cantidad):
+            productos.append(
+                Producto.objects.create(
+                    nombre=f"Producto {indice:03d}",
+                    stock=5,
+                    precio_venta=Decimal("100.00"),
+                    costo=Decimal("50.00"),
+                    proveedor=self.proveedor,
+                    activo=activo,
+                )
+            )
+        return productos
+
+    def ids_de_tarjetas(self, response):
+        return re.findall(
+            r'<article[^>]*data-product-id="(\d+)"',
+            response.content.decode(),
+        )
+
+    def test_caja_con_hasta_30_activos_muestra_todos_en_una_pagina_sin_navegacion(self):
+        activos = self.crear_productos(28)
+        inactivo = self.crear_productos(1, desde=100, activo=False)[0]
+
+        response = self.client.get(reverse("pos"))
+
+        self.assertEqual(response.status_code, 200)
+        ids = self.ids_de_tarjetas(response)
+        esperados = {
+            str(self.yerba.pk),
+            str(self.cafe.pk),
+            *[str(producto.pk) for producto in activos],
+        }
+        self.assertEqual(set(ids), esperados)
+        self.assertEqual(len(ids), 30)
+        self.assertNotIn(str(inactivo.pk), ids)
+        self.assertNotContains(response, 'aria-label="Páginas del catálogo"')
+
+    def test_caja_con_mas_de_30_activos_muestra_30_en_la_primera_pagina_y_navegacion_por_rangos(self):
+        self.crear_productos(58)
+
+        primera = self.client.get(reverse("pos"))
+        self.assertEqual(primera.status_code, 200)
+        html = primera.content.decode()
+        self.assertEqual(len(self.ids_de_tarjetas(primera)), 30)
+        self.assertContains(primera, 'aria-label="Páginas del catálogo"')
+        self.assertRegex(
+            html,
+            r'<span[^>]*class="pagination-range"[^>]*>\s*1-30\s*</span>',
+        )
+        self.assertRegex(
+            html,
+            r'<span[^>]*aria-disabled="true"[^>]*>\s*Anterior\s*</span>',
+        )
+        self.assertRegex(
+            html,
+            r'<a[^>]*href="\?page=2"[^>]*>\s*Siguiente\s*</a>',
+        )
+
+        segunda = self.client.get(reverse("pos"), {"page": 2})
+        html_segunda = segunda.content.decode()
+        self.assertEqual(len(self.ids_de_tarjetas(segunda)), 30)
+        self.assertRegex(
+            html_segunda,
+            r'<span[^>]*class="pagination-range"[^>]*>\s*31-60\s*</span>',
+        )
+        self.assertRegex(
+            html_segunda,
+            r'<a[^>]*href="\?page=1"[^>]*>\s*Anterior\s*</a>',
+        )
+        self.assertRegex(
+            html_segunda,
+            r'<span[^>]*aria-disabled="true"[^>]*>\s*Siguiente\s*</span>',
+        )
+
+        vuelta = self.client.get(reverse("pos"), {"page": 1})
+        self.assertRegex(
+            vuelta.content.decode(),
+            r'<span[^>]*class="pagination-range"[^>]*>\s*1-30\s*</span>',
+        )
+
+    def test_caja_recorre_todas_las_paginas_sin_repetir_ni_saltear_activos(self):
+        activos = self.crear_productos(63)
+        inactivos = self.crear_productos(2, desde=200, activo=False)
+        esperados = {
+            str(self.yerba.pk),
+            str(self.cafe.pk),
+            *[str(producto.pk) for producto in activos],
+        }
+
+        vistos = []
+        rangos = []
+        url = reverse("pos")
+        visitas = 0
+        while url:
+            visitas += 1
+            self.assertLessEqual(visitas, 3)
+            pagina = self.client.get(url)
+            self.assertEqual(pagina.status_code, 200)
+            html = pagina.content.decode()
+            ids = self.ids_de_tarjetas(pagina)
+            self.assertLessEqual(len(ids), 30)
+            vistos.extend(ids)
+            rangos.extend(
+                re.findall(
+                    r'<span[^>]*class="pagination-range"[^>]*>'
+                    r'\s*(\d+-\d+)\s*</span>',
+                    html,
+                )
+            )
+            siguiente = re.search(
+                r'<a[^>]*href="(\?page=\d+)"[^>]*>\s*Siguiente\s*</a>',
+                html,
+            )
+            url = reverse("pos") + siguiente.group(1) if siguiente else None
+
+        self.assertEqual(visitas, 3)
+        self.assertEqual(rangos, ["1-30", "31-60", "61-65"])
+        self.assertEqual(len(vistos), len(set(vistos)))
+        self.assertEqual(set(vistos), esperados)
+        for inactivo in inactivos:
+            self.assertNotIn(str(inactivo.pk), vistos)
+
+    def test_caja_conserva_el_catalogo_completo_en_cualquier_pagina_para_el_carrito(self):
+        activos = self.crear_productos(33)
+        esperados = {
+            self.yerba.pk,
+            self.cafe.pk,
+            *[producto.pk for producto in activos],
+        }
+
+        response = self.client.get(reverse("pos"), {"page": 2})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(self.ids_de_tarjetas(response)), 5)
+        catalogo = catalogo_enviado(response)
+        self.assertEqual(len(catalogo), 35)
+        self.assertEqual(
+            {producto["id"] for producto in catalogo},
+            esperados,
+        )
+
+
 class RegistrarVentaTests(CajaBaseTests):
     def test_registrar_venta_sin_forma_de_pago_guarda_detalles_y_descuenta_stock(self):
         items = [

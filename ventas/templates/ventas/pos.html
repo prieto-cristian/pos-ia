@@ -66,7 +66,7 @@
             </div>
 
             <div class="product-grid" id="product-grid" style="--cols: 3">
-                {% for producto in catalogo %}
+                {% for producto in productos %}
                     <article class="product-card{% if producto.stock == 0 %} is-out{% endif %}"
                              data-product-id="{{ producto.id }}"
                              data-cat="{{ producto.categoria_slug }}"
@@ -165,6 +165,39 @@
                     Limpiar filtros
                 </button>
             </div>
+
+            {% if is_paginated %}
+                <nav class="catalog-pagination"
+                     aria-label="Páginas del catálogo">
+                    <div class="pagination-controls">
+                        {% if page_obj.has_previous %}
+                            <a class="pagination-link"
+                               href="?page={{ page_obj.previous_page_number }}">
+                                Anterior
+                            </a>
+                        {% else %}
+                            <span class="pagination-link is-disabled"
+                                  aria-disabled="true">
+                                Anterior
+                            </span>
+                        {% endif %}
+                        <span class="pagination-range">
+                            {{ page_obj.start_index }}-{{ page_obj.end_index }}
+                        </span>
+                        {% if page_obj.has_next %}
+                            <a class="pagination-link"
+                               href="?page={{ page_obj.next_page_number }}">
+                                Siguiente
+                            </a>
+                        {% else %}
+                            <span class="pagination-link is-disabled"
+                                  aria-disabled="true">
+                                Siguiente
+                            </span>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
         </section>
     </div>
 

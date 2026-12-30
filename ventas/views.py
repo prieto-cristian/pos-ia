@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views import View
-from django.views.generic import TemplateView
+from django.views.generic import ListView
 
 from productos.models import Producto
 
@@ -108,8 +108,7 @@ def _resumen_hoy():
     }
 
 
-def _contexto_pos(items, **extra):
-    catalogo, categorias = _catalogo()
+def _contexto_pos(items, catalogo, categorias, **extra):
     lineas, total = _lineas_del_carrito(items)
     contexto = {
         "nav_activo": "caja",
@@ -128,8 +127,14 @@ def _contexto_pos(items, **extra):
     return contexto
 
 
-class PosView(TemplateView):
+class PosView(ListView):
     template_name = "ventas/pos.html"
+    paginate_by = 30
+    context_object_name = "productos"
+
+    def get_queryset(self):
+        self.catalogo, self.categorias = _catalogo()
+        return self.catalogo
 
     def get_context_data(self, **kwargs):
         error = ""
@@ -140,7 +145,9 @@ class PosView(TemplateView):
             error = pendiente.get("error", "")
 
         context = super().get_context_data(**kwargs)
-        context.update(_contexto_pos(items))
+        context.update(
+            _contexto_pos(items, self.catalogo, self.categorias)
+        )
         if error:
             context["error"] = error
 
