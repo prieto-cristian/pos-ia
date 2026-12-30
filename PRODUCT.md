@@ -37,7 +37,7 @@ Un punto de venta y un asistente comercial en la misma aplicación: el asistente
 - Restricciones del asistente: solo lectura, sin SQL arbitrario, sin internet ni archivos del proyecto, sin crear ni modificar datos, sin inventar información.
 - No están modelados: cliente, mesa, salón, turno de caja, propina, descuentos, promociones, impuestos desglosados ni impresión de tickets.
 - No hay fotos de productos ni un logo provisto por el cliente. El sitio usa un mark de PosIA dibujado para la ocasión; no reproduce el logo de la referencia. No hay testimonios ni casos de éxito. Los datos de la base local son de demostración.
-- La aplicación es Django 6.1 con templates del lado del servidor; no hay build de frontend.
+- La aplicación es Django 6.1 con HTML, CSS y JavaScript, Django Template Language (DTL), patrón Model View Template (MVT) y vistas basadas en clases (CBVs); no hay build de frontend.
 
 ## Brand Commitments
 

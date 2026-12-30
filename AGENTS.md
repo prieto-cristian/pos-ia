@@ -6,8 +6,9 @@ PosIA (también DatIA) es un punto de venta de mostrador para almacenes de barri
 
 ## Stack
 
-- Aplicación web Django 6.1 con plantillas del lado del servidor.
-- Sin build de frontend.
+- Aplicación web Django 6.1 con patrón Model View Template (MVT) y plantillas del lado del servidor con Django Template Language (DTL).
+- Vistas basadas en clases (CBVs).
+- HTML, CSS y JavaScript; sin build de frontend.
 - Base de datos SQLite local (`db.sqlite3`).
 - Zona horaria America/Argentina/Buenos_Aires; importes en pesos argentinos.
 

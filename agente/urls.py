@@ -1,10 +1,10 @@
 from django.urls import path
 
-from . import views
+from .views import AsistenteView
 
 
 app_name = "agente"
 
 urlpatterns = [
-    path("", views.chat, name="chat"),
+    path("", AsistenteView.as_view(), name="chat"),
 ]

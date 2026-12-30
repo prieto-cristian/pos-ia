@@ -1,7 +1,7 @@
 import logging
 
 from django.shortcuts import render
-from django.views.decorators.http import require_http_methods
+from django.views import View
 from google.genai.errors import ClientError, ServerError
 
 from .servicio_ia import responder
@@ -43,15 +43,27 @@ CONSULTAS = [
 ]
 
 
-@require_http_methods(["GET", "POST"])
-def chat(request):
-    pregunta = ""
-    pregunta_respondida = ""
-    respuesta = ""
-    error = ""
+class AsistenteView(View):
+    def _contexto(self, **extra):
+        contexto = {
+            "nav_activo": "asistente",
+            "consultas": CONSULTAS,
+            "pregunta": "",
+            "pregunta_respondida": "",
+            "respuesta": "",
+            "error": "",
+        }
+        contexto.update(extra)
+        return contexto
 
-    if request.method == "POST":
+    def get(self, request):
+        return render(request, "agente/chat.html", self._contexto())
+
+    def post(self, request):
         pregunta = request.POST.get("pregunta", "").strip()
+        pregunta_respondida = ""
+        respuesta = ""
+        error = ""
 
         if not pregunta:
             error = "Escribí una pregunta."
@@ -95,15 +107,13 @@ def chat(request):
                     "Revisá la configuración y volvé a intentar."
                 )
 
-    return render(
-        request,
-        "agente/chat.html",
-        {
-            "nav_activo": "asistente",
-            "consultas": CONSULTAS,
-            "pregunta": pregunta,
-            "pregunta_respondida": pregunta_respondida,
-            "respuesta": respuesta,
-            "error": error,
-        },
-    )
+        return render(
+            request,
+            "agente/chat.html",
+            self._contexto(
+                pregunta=pregunta,
+                pregunta_respondida=pregunta_respondida,
+                respuesta=respuesta,
+                error=error,
+            ),
+        )
