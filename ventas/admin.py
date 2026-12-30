@@ -26,7 +26,7 @@ class DetalleVentaAdmin(admin.ModelAdmin):
         if change:
             cantidad_anterior = DetalleVenta.objects.get(pk=obj.pk).cantidad
             obj.producto.stock -= obj.cantidad - cantidad_anterior
-            obj.producto.save(update_fields=["stock"])
+            obj.producto.save(update_fields=["stock", "fecha_modificacion"])
         else:
             obj.precio_unitario = obj.producto.precio_venta
             obj.costo_unitario = obj.producto.costo
@@ -35,5 +35,5 @@ class DetalleVentaAdmin(admin.ModelAdmin):
 
     def delete_model(self, request, obj):
         obj.producto.stock += obj.cantidad
-        obj.producto.save(update_fields=["stock"])
+        obj.producto.save(update_fields=["stock", "fecha_modificacion"])
         super().delete_model(request, obj)

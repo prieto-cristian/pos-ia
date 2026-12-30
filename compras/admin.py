@@ -36,10 +36,10 @@ class DetalleCompraAdmin(admin.ModelAdmin):
         else:
             obj.producto.stock += obj.cantidad
 
-        obj.producto.save(update_fields=["stock"])
+        obj.producto.save(update_fields=["stock", "fecha_modificacion"])
         super().save_model(request, obj, form, change)
 
     def delete_model(self, request, obj):
         obj.producto.stock -= obj.cantidad
-        obj.producto.save(update_fields=["stock"])
+        obj.producto.save(update_fields=["stock", "fecha_modificacion"])
         super().delete_model(request, obj)

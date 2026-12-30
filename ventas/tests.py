@@ -3,6 +3,7 @@ import json
 import re
 import shutil
 import tempfile
+from datetime import datetime, timedelta, timezone as datetime_timezone
 from decimal import Decimal
 from io import BytesIO
 
@@ -10,6 +11,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image as PilImage
 
 from productos.models import Categoria, Producto, Proveedor
@@ -188,6 +190,28 @@ class CajaTests(CajaBaseTests):
         self.assertContains(response, 'href="#carrito"')
         self.assertContains(response, 'id="carrito"')
 
+    def test_caja_no_muestra_la_ultima_actualizacion(self):
+        momento = datetime(
+            2026,
+            1,
+            2,
+            1,
+            30,
+            tzinfo=datetime_timezone.utc,
+        )
+        Producto.objects.filter(pk=self.yerba.pk).update(
+            fecha_modificacion=momento
+        )
+
+        response = self.client.get(reverse("pos"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Última actualización")
+        self.assertNotContains(response, "fecha_modificacion")
+        self.assertNotContains(response, "1 Enero 2026 22:30")
+        for producto in catalogo_enviado(response):
+            self.assertNotIn("fecha_modificacion", producto)
+
 
 class RegistrarVentaTests(CajaBaseTests):
     def test_registrar_venta_sin_forma_de_pago_guarda_detalles_y_descuenta_stock(self):
@@ -286,6 +310,27 @@ class RegistrarVentaTests(CajaBaseTests):
         self.assertNotContains(segunda, f"Venta N°{venta.pk}")
         self.assertEqual(Venta.objects.count(), 1)
 
+    def test_caja_registrar_venta_actualiza_la_ultima_actualizacion_de_los_productos_vendidos(self):
+        anterior = timezone.now() - timedelta(days=5)
+        Producto.objects.filter(pk__in=[self.yerba.pk, self.cafe.pk]).update(
+            fecha_modificacion=anterior
+        )
+        antes = timezone.now()
+        response = self.client.post(
+            reverse("registrar_venta"),
+            self.datos_de_venta(
+                [{"producto_id": self.yerba.pk, "cantidad": 2}]
+            ),
+        )
+        despues = timezone.now()
+
+        self.assertEqual(response.status_code, 302)
+        self.yerba.refresh_from_db()
+        self.cafe.refresh_from_db()
+        self.assertGreaterEqual(self.yerba.fecha_modificacion, antes)
+        self.assertLessEqual(self.yerba.fecha_modificacion, despues)
+        self.assertEqual(self.cafe.fecha_modificacion, anterior)
+
 
 class CarritoRestauradoTests(CajaBaseTests):
     def test_el_aviso_de_error_se_muestra_una_sola_vez(self):
@@ -364,6 +409,22 @@ class FavoritoEnCajaTests(CajaBaseTests):
             f'aria-label="Marcar {self.yerba.nombre} como favorito"',
             tarjeta,
         )
+
+    def test_caja_alternar_favorito_actualiza_la_ultima_actualizacion(self):
+        anterior = timezone.now() - timedelta(days=5)
+        Producto.objects.filter(pk=self.yerba.pk).update(
+            fecha_modificacion=anterior
+        )
+        antes = timezone.now()
+        response = self.client.post(
+            reverse("alternar_favorito", args=[self.yerba.pk])
+        )
+        despues = timezone.now()
+
+        self.assertEqual(response.status_code, 200)
+        self.yerba.refresh_from_db()
+        self.assertGreaterEqual(self.yerba.fecha_modificacion, antes)
+        self.assertLessEqual(self.yerba.fecha_modificacion, despues)
 
 
 class ImagenEnCajaTests(CajaBaseTests):
@@ -446,3 +507,84 @@ class DetalleVentaAdminTests(TestCase):
         self.assertEqual(detalle.cantidad, 3)
         self.assertEqual(detalle.precio_unitario, Decimal("1500.00"))
         self.assertEqual(detalle.costo_unitario, Decimal("1000.00"))
+
+    def test_admin_alta_de_detalle_de_venta_actualiza_la_ultima_actualizacion_del_producto(self):
+        anterior = timezone.now() - timedelta(days=5)
+        Producto.objects.filter(pk=self.producto.pk).update(
+            fecha_modificacion=anterior
+        )
+        antes = timezone.now()
+        response = self.client.post(
+            reverse("admin:ventas_detalleventa_add"),
+            {
+                "venta": self.venta.pk,
+                "producto": self.producto.pk,
+                "cantidad": 1,
+            },
+        )
+        despues = timezone.now()
+
+        self.assertEqual(response.status_code, 302)
+        self.producto.refresh_from_db()
+        self.assertGreaterEqual(self.producto.fecha_modificacion, antes)
+        self.assertLessEqual(self.producto.fecha_modificacion, despues)
+
+    def test_admin_edicion_de_detalle_de_venta_actualiza_la_ultima_actualizacion_del_producto(self):
+        detalle = DetalleVenta.objects.create(
+            venta=self.venta,
+            producto=self.producto,
+            cantidad=1,
+            precio_unitario=Decimal("1500.00"),
+            costo_unitario=Decimal("1000.00"),
+        )
+        anterior = timezone.now() - timedelta(days=5)
+        Producto.objects.filter(pk=self.producto.pk).update(
+            fecha_modificacion=anterior
+        )
+        antes = timezone.now()
+        response = self.client.post(
+            reverse(
+                "admin:ventas_detalleventa_change",
+                args=[detalle.pk],
+            ),
+            {
+                "venta": self.venta.pk,
+                "producto": self.producto.pk,
+                "cantidad": 2,
+                "precio_unitario": "1500.00",
+                "costo_unitario": "1000.00",
+            },
+        )
+        despues = timezone.now()
+
+        self.assertEqual(response.status_code, 302)
+        self.producto.refresh_from_db()
+        self.assertGreaterEqual(self.producto.fecha_modificacion, antes)
+        self.assertLessEqual(self.producto.fecha_modificacion, despues)
+
+    def test_admin_eliminacion_de_detalle_de_venta_actualiza_la_ultima_actualizacion_del_producto(self):
+        detalle = DetalleVenta.objects.create(
+            venta=self.venta,
+            producto=self.producto,
+            cantidad=1,
+            precio_unitario=Decimal("1500.00"),
+            costo_unitario=Decimal("1000.00"),
+        )
+        anterior = timezone.now() - timedelta(days=5)
+        Producto.objects.filter(pk=self.producto.pk).update(
+            fecha_modificacion=anterior
+        )
+        antes = timezone.now()
+        response = self.client.post(
+            reverse(
+                "admin:ventas_detalleventa_delete",
+                args=[detalle.pk],
+            ),
+            {"post": "yes"},
+        )
+        despues = timezone.now()
+
+        self.assertEqual(response.status_code, 302)
+        self.producto.refresh_from_db()
+        self.assertGreaterEqual(self.producto.fecha_modificacion, antes)
+        self.assertLessEqual(self.producto.fecha_modificacion, despues)

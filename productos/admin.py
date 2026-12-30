@@ -3,6 +3,7 @@ import uuid
 
 from django.contrib import admin
 from django.core.files.base import ContentFile
+from django.utils import timezone
 from django.utils.html import format_html
 from PIL import Image
 
@@ -26,7 +27,10 @@ class BajaLogicaAdmin(admin.ModelAdmin):
 
     @admin.action(description="Dar de baja los registros seleccionados")
     def dar_de_baja(self, request, queryset):
-        cantidad = queryset.filter(activo=True).update(activo=False)
+        cambios = {"activo": False}
+        if hasattr(self.model, "fecha_modificacion"):
+            cambios["fecha_modificacion"] = timezone.now()
+        cantidad = queryset.filter(activo=True).update(**cambios)
         self.message_user(
             request,
             f"{cantidad} registro(s) dado(s) de baja."
@@ -34,7 +38,10 @@ class BajaLogicaAdmin(admin.ModelAdmin):
 
     @admin.action(description="Reactivar los registros seleccionados")
     def reactivar(self, request, queryset):
-        cantidad = queryset.filter(activo=False).update(activo=True)
+        cambios = {"activo": True}
+        if hasattr(self.model, "fecha_modificacion"):
+            cambios["fecha_modificacion"] = timezone.now()
+        cantidad = queryset.filter(activo=False).update(**cambios)
         self.message_user(
             request,
             f"{cantidad} registro(s) reactivado(s)."
@@ -70,13 +77,15 @@ class ProductoAdmin(BajaLogicaAdmin):
         "codigo_barras",
         "proveedor",
         "mostrar_categorias",
+        "fecha_modificacion",
         "activo"
     )
 
     list_filter = ("activo", "categorias", "proveedor")
     search_fields = ("nombre", "codigo_barras")
     ordering = ("nombre",)
-    readonly_fields = ("vista_previa_imagen",)
+    readonly_fields = ("vista_previa_imagen", "fecha_modificacion")
+    empty_value_display = ""
 
     def save_model(self, request, obj, form, change):
         imagen_anterior = None

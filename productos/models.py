@@ -58,13 +58,18 @@ class Producto(models.Model):
     activo = models.BooleanField(default=True)
     favorito = models.BooleanField(default=False)
     imagen = models.ImageField(upload_to="productos", blank=True, null=True)
+    fecha_modificacion = models.DateTimeField(
+        auto_now=True,
+        null=True,
+        verbose_name="Última actualización",
+    )
 
     def __str__(self):
         return self.nombre
 
     def descontar_stock(self, cantidad):
         self.stock = max(self.stock - cantidad, 0)
-        self.save(update_fields=["stock"])
+        self.save(update_fields=["stock", "fecha_modificacion"])
 
     class Meta:
         verbose_name = "Producto"

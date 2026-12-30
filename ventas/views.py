@@ -204,7 +204,7 @@ class AlternarFavoritoView(View):
     def post(self, request, pk):
         producto = get_object_or_404(Producto, pk=pk)
         producto.favorito = not producto.favorito
-        producto.save(update_fields=["favorito"])
+        producto.save(update_fields=["favorito", "fecha_modificacion"])
         return JsonResponse(
             {"id": producto.pk, "favorito": producto.favorito}
         )
