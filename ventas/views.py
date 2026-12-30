@@ -4,7 +4,8 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import DecimalField, ExpressionWrapper, F, Sum
-from django.shortcuts import redirect
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views import View
@@ -52,6 +53,7 @@ def _catalogo():
                 "precio": str(producto.precio_venta),
                 "stock": producto.stock,
                 "stock_minimo": producto.stock_minimo,
+                "favorito": producto.favorito,
                 "codigo": producto.codigo_barras or "",
                 "categoria": categoria_nombre,
                 "categoria_slug": categoria_slug,
@@ -195,3 +197,13 @@ class RegistrarVentaView(View):
 
         request.session["venta_cobrada"] = venta.pk
         return redirect("pos")
+
+
+class AlternarFavoritoView(View):
+    def post(self, request, pk):
+        producto = get_object_or_404(Producto, pk=pk)
+        producto.favorito = not producto.favorito
+        producto.save(update_fields=["favorito"])
+        return JsonResponse(
+            {"id": producto.pk, "favorito": producto.favorito}
+        )

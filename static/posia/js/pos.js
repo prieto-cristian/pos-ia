@@ -578,6 +578,66 @@
         return true;
     };
 
+    const applyFavoriteState = (button, product, favorito) => {
+        button.classList.toggle("is-favorite", favorito);
+        button.setAttribute("aria-pressed", favorito ? "true" : "false");
+        button.setAttribute(
+            "aria-label",
+            favorito
+                ? `Quitar ${product.nombre} de favoritos`
+                : `Marcar ${product.nombre} como favorito`
+        );
+        const icon = button.querySelector("use");
+        if (icon) {
+            icon.setAttribute(
+                "href",
+                favorito ? "#i-star-filled" : "#i-star"
+            );
+        }
+    };
+
+    const toggleFavorite = async (button) => {
+        const id = button.dataset.favorito;
+        const product = byId.get(String(id));
+        const url = button.dataset.favoritoUrl;
+        const tokenInput = form.querySelector(
+            'input[name="csrfmiddlewaretoken"]'
+        );
+        if (
+            !product ||
+            !url ||
+            !tokenInput ||
+            button.dataset.pending === "1"
+        ) {
+            return;
+        }
+        button.dataset.pending = "1";
+        try {
+            const response = await window.fetch(url, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "X-CSRFToken": tokenInput.value,
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: `csrfmiddlewaretoken=${encodeURIComponent(
+                    tokenInput.value
+                )}`,
+            });
+            if (!response.ok) {
+                throw new Error("No se pudo cambiar el favorito.");
+            }
+            const data = await response.json();
+            const favorito = Boolean(data.favorito);
+            product.favorito = favorito;
+            applyFavoriteState(button, product, favorito);
+        } catch (error) {
+            /* Si falla el servidor, la estrella queda como estaba. */
+        } finally {
+            delete button.dataset.pending;
+        }
+    };
+
     /* Eventos del catálogo */
 
     search.addEventListener("input", () => {
@@ -648,6 +708,11 @@
     });
 
     productGrid.addEventListener("click", (event) => {
+        const favorite = event.target.closest("[data-favorito]");
+        if (favorite) {
+            toggleFavorite(favorite);
+            return;
+        }
         const add = event.target.closest("[data-add]");
         if (add) {
             addProduct(add.dataset.add, {

@@ -56,6 +56,7 @@ class Producto(models.Model):
     )
 
     activo = models.BooleanField(default=True)
+    favorito = models.BooleanField(default=False)
 
     def __str__(self):
         return self.nombre

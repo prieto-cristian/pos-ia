@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import PosView, RegistrarVentaView
+from .views import AlternarFavoritoView, PosView, RegistrarVentaView
 
 
 urlpatterns = [
@@ -9,5 +9,10 @@ urlpatterns = [
         "pos/registrar/",
         RegistrarVentaView.as_view(),
         name="registrar_venta",
+    ),
+    path(
+        "pos/favorito/<int:pk>/",
+        AlternarFavoritoView.as_view(),
+        name="alternar_favorito",
     ),
 ]

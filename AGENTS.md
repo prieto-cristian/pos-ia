@@ -14,7 +14,7 @@ PosIA (también DatIA) es un punto de venta de mostrador para almacenes de barri
 
 ## Decisiones de producto
 
-- Favorito es global del producto y se marca con una estrella clickeable desde el detalle o la vista de productos, en administración y en la caja.
+- Favorito es global del producto y se marca con una estrella clickeable en la vista de productos de la caja; en administración no se muestra.
 - Cada producto tiene una imagen opcional, cargable desde su detalle y visible en administración y en la caja.
 - La última actualización del producto cambia con cada modificación y se muestra solo en administración.
 - Los productos se listan en una ListView paginada de hasta 30 por página, con navegación 1-30, 31-60, etc.

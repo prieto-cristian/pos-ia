@@ -40,6 +40,15 @@ def items_enviados(response):
     return json.loads(html_module.unescape(coincidencia.group(1)))
 
 
+def tarjeta_de_producto(response, producto):
+    html = response.content.decode()
+    patron = (
+        rf'<article[^>]*data-product-id="{producto.pk}"[\s\S]*?</article>'
+    )
+    coincidencia = re.search(patron, html)
+    return coincidencia.group(0) if coincidencia else ""
+
+
 class CajaBaseTests(TestCase):
     def setUp(self):
         self.proveedor = Proveedor.objects.create(
@@ -286,6 +295,70 @@ class CarritoRestauradoTests(CajaBaseTests):
         self.assertContains(primera, "Agregá al menos un producto")
         self.assertNotContains(segunda, "Agregá al menos un producto")
         self.assertEqual(items_enviados(segunda), [])
+
+
+class FavoritoEnCajaTests(CajaBaseTests):
+    def test_tarjeta_de_producto_muestra_estrella_como_boton_clickeable(self):
+        response = self.client.get(reverse("pos"))
+        tarjeta = tarjeta_de_producto(response, self.yerba)
+
+        self.assertRegex(tarjeta, r'<button[^>]*type="button"')
+        self.assertIn(
+            f'aria-label="Marcar {self.yerba.nombre} como favorito"',
+            tarjeta,
+        )
+        self.assertNotIn('type="checkbox"', tarjeta)
+
+    def test_tarjeta_muestra_estrella_segun_el_favorito(self):
+        self.yerba.favorito = True
+        self.yerba.save(update_fields=["favorito"])
+
+        response = self.client.get(reverse("pos"))
+        tarjeta_yerba = tarjeta_de_producto(response, self.yerba)
+        tarjeta_cafe = tarjeta_de_producto(response, self.cafe)
+
+        self.assertIn('aria-pressed="true"', tarjeta_yerba)
+        self.assertIn("is-favorite", tarjeta_yerba)
+        self.assertIn(
+            f'aria-label="Quitar {self.yerba.nombre} de favoritos"',
+            tarjeta_yerba,
+        )
+        self.assertIn("#i-star-filled", tarjeta_yerba)
+
+        self.assertIn('aria-pressed="false"', tarjeta_cafe)
+        self.assertNotIn("is-favorite", tarjeta_cafe)
+        self.assertIn(
+            f'aria-label="Marcar {self.cafe.nombre} como favorito"',
+            tarjeta_cafe,
+        )
+        self.assertIn("#i-star", tarjeta_cafe)
+        self.assertNotIn("#i-star-filled", tarjeta_cafe)
+
+    def test_alternar_favorito_desde_caja_lo_guarda_global_y_persiste(self):
+        url = reverse("alternar_favorito", args=[self.yerba.pk])
+        otro_cliente = self.client_class()
+
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 200)
+
+        recarga = otro_cliente.get(reverse("pos"))
+        tarjeta = tarjeta_de_producto(recarga, self.yerba)
+        self.assertIn('aria-pressed="true"', tarjeta)
+        self.assertIn(
+            f'aria-label="Quitar {self.yerba.nombre} de favoritos"',
+            tarjeta,
+        )
+
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 200)
+
+        recarga = otro_cliente.get(reverse("pos"))
+        tarjeta = tarjeta_de_producto(recarga, self.yerba)
+        self.assertIn('aria-pressed="false"', tarjeta)
+        self.assertIn(
+            f'aria-label="Marcar {self.yerba.nombre} como favorito"',
+            tarjeta,
+        )
 
 
 class DetalleVentaAdminTests(TestCase):

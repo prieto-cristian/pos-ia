@@ -102,6 +102,14 @@
                             </h3>
                             <div class="product-price-row">
                                 <span class="product-price">{{ producto.precio|pesos }}</span>
+                                <button class="fav-btn{% if producto.favorito %} is-favorite{% endif %}"
+                                        type="button"
+                                        data-favorito="{{ producto.id }}"
+                                        data-favorito-url="{% url 'alternar_favorito' producto.id %}"
+                                        aria-pressed="{{ producto.favorito|yesno:'true,false' }}"
+                                        aria-label="{% if producto.favorito %}Quitar {{ producto.nombre }} de favoritos{% else %}Marcar {{ producto.nombre }} como favorito{% endif %}">
+                                    <svg class="icon icon--sm" aria-hidden="true"><use href="{% if producto.favorito %}#i-star-filled{% else %}#i-star{% endif %}"></use></svg>
+                                </button>
                             </div>
                             {% if producto.stock == 0 %}
                                 <button class="add-btn" type="button"
