@@ -1,11 +1,10 @@
 from django.contrib import admin
-from .models import Venta, DetalleVenta, Pago
-from .forms import PagoAdminForm
+from .models import Venta, DetalleVenta
 # Register your models here.
 
 @admin.register(Venta)
 class VentaAdmin(admin.ModelAdmin):
-    list_display = ("id", "fecha", "monto_total", "total_pagado")
+    list_display = ("id", "fecha", "monto_total")
     ordering = ("-fecha",)
 
 
@@ -38,12 +37,3 @@ class DetalleVentaAdmin(admin.ModelAdmin):
         obj.producto.stock += obj.cantidad
         obj.producto.save(update_fields=["stock"])
         super().delete_model(request, obj)
-
-
-@admin.register(Pago)
-class PagoAdmin(admin.ModelAdmin):
-    form = PagoAdminForm
-    list_display = ("medio_pago", "venta__id", "importe")
-    list_filter = ("medio_pago",)
-    list_select_related = ("venta",)
-    ordering = ("-venta__id",)

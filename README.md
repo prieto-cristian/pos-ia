@@ -11,12 +11,12 @@ La caja está en `/ventas/pos/` y la raíz `/` redirige ahí. Es una pantalla de
 - Buscar por nombre o escanear un código de barras. El lector puede escribir directo en el buscador y confirmar con Enter.
 - Agregar productos al carrito, ajustar cantidades y quitarlos sin recargar la página. El catálogo se filtra por categoría y por texto en el navegador.
 - Ver el stock disponible de cada producto y el aviso de stock bajo o sin stock.
-- Cobrar con efectivo, tarjeta, QR o transferencia. Se admite pago dividido entre varios medios; los importes deben sumar exactamente el total.
-- Confirmar la venta con el número, el total, los productos vendidos y el detalle de pagos. El stock se descuenta en el servidor y la venta queda registrada.
+- Cobrar directo con el botón Cobrar, sin ingresar forma de pago.
+- Confirmar la venta con el número, el total y los productos vendidos. El stock se descuenta en el servidor y la venta queda registrada.
 - Atajos de teclado: `F2` enfoca el buscador, `F4` lleva al cobro y `Esc` limpia la búsqueda.
 - En pantallas compactas, una barra fija muestra la cantidad y el total del carrito y lleva a la sección de cobro.
 
-El carrito y los filtros se resuelven en el navegador; el registro de la venta y la validación de importes se hacen siempre en el servidor. Si el navegador recarga la página, el carrito se recupera de la sesión de la pestaña. No están modelados cliente, mesa, turno, propina, descuentos, promociones ni impuestos desglosados: la caja no inventa esos datos.
+El carrito y los filtros se resuelven en el navegador; el registro de la venta se hace siempre en el servidor. Si el navegador recarga la página, el carrito se recupera de la sesión de la pestaña. No están modelados cliente, mesa, turno, propina, descuentos, promociones ni impuestos desglosados: la caja no inventa esos datos.
 
 ### Administración
 
@@ -24,7 +24,7 @@ El catálogo, las ventas y las compras se gestionan desde Django Admin (`/admin/
 
 - **Productos:** nombre, stock, stock mínimo, precio, costo, proveedor, categorías y código de barras.
 - **Proveedores y categorías:** administración y baja lógica mediante el campo `activo`.
-- **Ventas:** encabezado, detalles y pagos. Los medios de pago disponibles son efectivo, tarjeta, QR y transferencia.
+- **Ventas:** encabezado y detalles.
 - **Compras:** encabezado, proveedor y detalles con cantidad y costo unitario.
 
 Al crear un detalle de venta desde el administrador, se guardan el precio y el costo vigentes del producto como valores históricos, y se descuenta el stock. Si la cantidad vendida supera el stock registrado, este queda en cero. Al modificar o eliminar detalles se ajusta el stock correspondiente.
@@ -39,7 +39,7 @@ El agente dispone de estas consultas:
 
 - **Stock bajo:** productos activos cuyo stock es igual o menor al mínimo.
 - **Productos más vendidos:** ranking por unidades vendidas. Sin período indicado, usa el historial completo.
-- **Resumen de ventas:** cantidad de ventas, unidades, importe vendido, importe cobrado y saldo pendiente. Sin período indicado, usa el historial completo.
+- **Resumen de ventas:** cantidad de ventas, unidades e importe vendido. Sin período indicado, usa el historial completo.
 - **Comparación de ventas por producto:** compara unidades del período con las del período comparable anterior. Sin período indicado, compara el mes actual con el tramo equivalente del mes anterior.
 - **Rotación y cobertura de stock:** productos con stock que no tuvieron ventas en el período y productos con más días estimados de cobertura. Sin período indicado, considera los últimos 30 días. La cobertura es una estimación basada en el stock actual y las ventas del período.
 - **Rentabilidad de ventas:** ingresos, costo de los productos, ganancia bruta y margen bruto, en total y por producto. Sin período indicado, usa el historial completo. No calcula ganancia neta ni descuenta gastos del comercio.
@@ -131,7 +131,7 @@ La base de datos local se guarda en `db.sqlite3`.
 
 - ¿Qué productos tienen stock bajo?
 - ¿Cuáles fueron los productos más vendidos este mes?
-- ¿Cuánto vendí y cuánto cobré esta semana?
+- ¿Cuánto vendí esta semana?
 - ¿Cómo variaron las unidades vendidas este mes?
 - ¿Qué productos tienen más días estimados de cobertura?
 - ¿Qué productos me dejaron más ganancia bruta?

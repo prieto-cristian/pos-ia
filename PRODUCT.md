@@ -22,7 +22,7 @@ Un punto de venta y un asistente comercial en la misma aplicación: el asistente
 
 - Mostrador de almacén minorista, luz fluorescente, monitor de escritorio y lector de códigos.
 - Español rioplatense, importes en pesos argentinos, zona horaria America/Argentina/Buenos_Aires.
-- Flujo de caja: escanear o buscar, ajustar cantidades, elegir uno o varios medios de pago, verificar el saldo y registrar la venta.
+- Flujo de caja: escanear o buscar, ajustar cantidades y registrar la venta sin ingresar forma de pago.
 - Flujo de consulta: preguntar en lenguaje natural sobre stock, ventas, rotación, cobertura y rentabilidad.
 - La administración de productos, proveedores, categorías, ventas y compras vive en Django Admin (`/admin/`).
 - No hay autenticación en la caja ni en el asistente; el acceso al admin usa el usuario de Django.
@@ -31,7 +31,7 @@ Un punto de venta y un asistente comercial en la misma aplicación: el asistente
 
 - Productos con nombre, stock, stock mínimo, precio de venta, costo, proveedor, categorías y código de barras opcional. 64 productos activos en la base de demostración.
 - Carrito de una sola venta en curso: agregar por código de barras o por nombre, actualizar cantidades y quitar líneas.
-- Medios de pago: efectivo, tarjeta, QR y transferencia. Se admite pago dividido; los importes deben sumar exactamente el total o la venta no se registra.
+- Las ventas de caja se registran sin forma de pago.
 - Al registrar la venta se guardan precio y costo históricos y se descuenta stock; el stock nunca baja de cero.
 - El asistente tiene seis consultas autorizadas: stock bajo, productos más vendidos, resumen de ventas, comparación de ventas por producto, rotación y cobertura de stock, y rentabilidad de ventas.
 - Restricciones del asistente: solo lectura, sin SQL arbitrario, sin internet ni archivos del proyecto, sin crear ni modificar datos, sin inventar información.
@@ -58,7 +58,7 @@ Un punto de venta y un asistente comercial en la misma aplicación: el asistente
 2. Datos verificables: la interfaz muestra lo que existe en la base y no completa huecos con ficción.
 3. Teclado y lector primero: escanear, buscar, cobrar y volver al escáner sin mouse.
 4. Una sola casa: caja, asistente y chat comparten shell, navegación y lenguaje.
-5. El dinero se lee de un vistazo: total, saldo y estado de cobro siempre visibles.
+5. El dinero se lee de un vistazo: total y estado de cobro siempre visibles.
 
 ## Accessibility & Inclusion
 

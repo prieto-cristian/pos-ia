@@ -162,18 +162,6 @@ components:
     textColor: "{colors.green-ink}"
     rounded: "{rounded.chip}"
     padding: "3px 7px"
-  pay-method:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.control}"
-    height: "40px"
-    padding: "0 9px"
-  pay-method-selected:
-    backgroundColor: "{colors.surface-2}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "40px"
-    padding: "0 9px"
 ---
 
 # Design System: PosIA
@@ -200,13 +188,13 @@ The material is exact and quiet. One self-hosted variable family, Figtree, does 
 A cool-paper and white room with near-black ink, two saturated working colors and one warning amber; the only other color comes from ten paired category fields.
 
 ### Primary
-- **Action Red** (#d92d2d): the add buttons on product cards, the assistant's Consultar button, the chat Enviar button, the active navigation wash and ink, the text caret and the selected split control. Its state family is **Pressed Red** (#bd2323), **Red Wash** (#fdecec) and **Red Ink** (#b32626). The red was tuned darker than the reference so white text on it clears AA; it is an action color, never a page fill.
+- **Action Red** (#d92d2d): the add buttons on product cards, the assistant's Consultar button, the chat Enviar button, the active navigation wash and ink, and the text caret. Its state family is **Pressed Red** (#bd2323), **Red Wash** (#fdecec) and **Red Ink** (#b32626). The red was tuned darker than the reference so white text on it clears AA; it is an action color, never a page fill.
 
 ### Secondary
-- **Pay Green** (#0b7a56): the Cobrar CTA, the selected-payment check, the ready payment note, the success mark and the Cobrada chip. Its family is **Pressed Green** (#086346), **Green Wash** (#e8f6f0) and **Green Ink** (#076a4a). Green is reserved for money received and states that confirm readiness.
+- **Pay Green** (#0b7a56): the Cobrar CTA, the success mark and the Cobrada chip. Its family is **Pressed Green** (#086346), **Green Wash** (#e8f6f0) and **Green Ink** (#076a4a). Green is reserved for money received and states that confirm readiness.
 
 ### Tertiary
-- **Stock Amber** (#8a5200): the low-stock chip on **Amber Wash** (#fff4dc) and the short-payment note in Stock Amber text. It is the only warning color; it never becomes an action or a category tint.
+- **Stock Amber** (#8a5200): the low-stock chip on **Amber Wash** (#fff4dc). It is the only warning color; it never becomes an action or a category tint.
 
 ### Neutral
 - **Cool Paper** (#e9eef4): the canvas outside the frame. The frame floats on it with 20px of air.
@@ -238,7 +226,7 @@ Each category is one flat background plus one dark ink, used only behind its pic
 - **Headline** (750, 26–28px/1.1–1.12, -0.03em): page titles — Caja, Asistente comercial, Chat. The POS title steps down to 24px at 1080 and 23px at 620; mobile page titles reach 24px.
 - **Title** (700, 16px/1.2, -0.015em): section titles such as Tickets recientes and Catálogo, the 15px cart title and 13px panel titles. Product and store names use 13px/600.
 - **Body** (400–600, 14px/1.45): the base. Dense operational copy drops to 12.5–13.5px (product names 13/600, cart names 12/650, chat messages 12.5/1.6); long answer prose stays at 14px/1.65 with a 72ch cap.
-- **Label** (700, 11px, 0.1em, uppercase): sidebar group labels and the PUNTO DE VENTA brand sub-line. Payment eyebrow copy uses 11px/0.02em without uppercase.
+- **Label** (700, 11px, 0.1em, uppercase): sidebar group labels and the PUNTO DE VENTA brand sub-line.
 - **Total** (750, 12–27px, -0.01 to -0.035em, tabular): line total 12px, product and ticket totals 17px, cart total 27px; the receipt's 36px total is the Display role. All figures are `tabular-nums`.
 
 ### Named Rules
@@ -252,7 +240,7 @@ Each category is one flat background plus one dark ink, used only behind its pic
 
 The application is a framed desktop workspace: at least 20px of canvas air on every side, a white frame at up to 1680px wide and `100dvh - 40px` tall, a 232px sidebar, a fluid content column, and a cart rail clamped between 320px and 400px (`clamp(320px, 30vw, 400px)`). The frame has a 1px Strong Hairline border and a 24px radius; inside, the sidebar is separated by a 1px Hairline, and the center column scrolls independently.
 
-The POS center uses 22px top, 24px side and 34px bottom padding. Recent tickets are a three-column grid with 12px gaps; the catalog is a 12px-gap grid with a user-switchable 2, 3 or 4 columns (3 by default, persisted in local storage). The cart rail is a fixed three-part stack: header with count and context pills, a flexible line list that scrolls on its own, and a pinned checkout block holding total, payment methods and the pay CTA.
+The POS center uses 22px top, 24px side and 34px bottom padding. Recent tickets are a three-column grid with 12px gaps; the catalog is a 12px-gap grid with a user-switchable 2, 3 or 4 columns (3 by default, persisted in local storage). The cart rail is a fixed three-part stack: header with count and context pills, a flexible line list that scrolls on its own, and a pinned checkout block holding the total and the pay CTA.
 
 The assistant is a 330px suggestion column plus a fluid working column inside a 1180px page; the chat is a 980px column with a single 18px-radius conversation shell that fills the available height. Both use the same frame and sidebar, with 24–30px page padding.
 
@@ -278,7 +266,6 @@ The system is flat by default and border-led. Content surfaces — tickets, prod
 - **Popover** (`box-shadow: 0 12px 32px -12px rgba(22, 26, 31, 0.22)`): off-canvas sidebar, toast, and the compact cart bar.
 - **Card hover** (`box-shadow: 0 10px 22px -18px rgba(22, 26, 31, 0.32)` for tickets; `0 12px 24px -20px rgba(22, 26, 31, 0.30)` for products): a suggestion of lift paired with a border shift and `translateY(-1px)`.
 - **Active segment** (`box-shadow: 0 1px 2px rgba(22, 26, 31, 0.10)`): the white thumb inside the density segmented control.
-- **Selected payment** (`box-shadow: inset 0 0 0 1px #161a1f`): the inset second border that marks a chosen method.
 - **Success glow** (`box-shadow: 0 8px 20px -10px rgba(11, 122, 86, 0.60)`): the 52px circular success mark, the one celebratory lift in the product.
 - **Focus halo** (`box-shadow: 0 0 0 3px rgba(22, 26, 31, 0.06)` with a 1px Ink border): fields and search on focus; the global `:focus-visible` outline is 2px Ink with 2px offset.
 
@@ -289,9 +276,9 @@ The system is flat by default and border-led. Content surfaces — tickets, prod
 
 ## Shapes
 
-Corners descend with the container: 24px frame, 16px panels (18px for the chat shell), 14px content cards (tickets, products, empty states), 10px fields and primary pay surfaces (search, segmented track, Cobrar), 9px sidebar items and thumbnails, 8px compact controls (category tabs, add buttons, product steppers, payment tiles), 7px split-amount fields and dense cart steppers, and 4–7px chips, counts and keycaps. Circular geometry is reserved for the success mark, the selected-payment check, the chat empty mark, and status dots.
+Corners descend with the container: 24px frame, 16px panels (18px for the chat shell), 14px content cards (tickets, products, empty states), 10px fields and primary pay surfaces (search, segmented track, Cobrar), 9px sidebar items and thumbnails, 8px compact controls (category tabs, add buttons, product steppers), 7px dense cart steppers, and 4–7px chips, counts and keycaps. Circular geometry is reserved for the success mark, the chat empty mark, and status dots.
 
-Borders are 1px throughout, in Hairline for structure and Strong Hairline for interactive fields and steppers. Dashed 1px borders are the signature of absence and receipt structure: empty ticket/catalog/answer states, the ticket footer divider, and the payment block on the sale receipt. Media is a 16:9 flat tinted field, not a photo. There is no clipping beyond card overflow, no inset bevel, and no decorative gradient.
+Borders are 1px throughout, in Hairline for structure and Strong Hairline for interactive fields and steppers. Dashed 1px borders are the signature of absence and receipt structure: empty ticket/catalog/answer states and the ticket footer divider. Media is a 16:9 flat tinted field, not a photo. There is no clipping beyond card overflow, no inset bevel, and no decorative gradient.
 
 ### Named Rule
 **The Radius Follows the Container Rule.** Bigger container, bigger corner: frame 24, panel 16, card 14, field 10, control 8, chip 5. Never round a chip like a card or a card like the frame.
@@ -315,28 +302,27 @@ Borders are 1px throughout, in Hairline for structure and Strong Hairline for in
 - **Background:** white; no tinted card bodies.
 - **Border:** 1px Hairline at rest, Strong Hairline on hover.
 - **Internal padding:** 13px for tickets, 11–12px for product bodies, 16–18px for panels, 18–20px for answer cards.
-- **Ticket card:** 124px minimum height; id and green Cobrada chip on top, a two-line clamped product summary, time and article count in 11px tabular meta, then a dashed-top footer with the total and a truncated compact payment label ("Tarjeta · Transf.") whose full value is visually hidden. Hover: Strong Hairline, faint shadow, 1px lift.
+- **Ticket card:** 124px minimum height; id and green Cobrada chip on top, a two-line clamped product summary, time and article count in 11px tabular meta, then a dashed-top footer with the total. Hover: Strong Hairline, faint shadow, 1px lift.
 - **Product card:** 16:9 category field with an 11px/750 uppercase category name at top-left, a translucent white stock chip at top-right (Amber Wash for "Quedan N", Red Wash for "Sin stock"), and an authored category pictogram at 38–62px. Below: a two-line clamped 13px name, 17px tabular price, then a 40px red Agregar that swaps in place for a 40px stepper once the product is in the cart.
 - **Empty states:** dashed Strong Hairline at 14px radius, centered Muted Slate copy capped at 34–38ch, and an 18–22px pictogram, with a 78px authored cart drawing in the empty rail.
 
 ### Inputs and Fields
-- **Style:** white, 1px Strong Hairline, 10px radius for the main search and the 112px-min assistant textarea; 7px radius for the 32px split-amount inputs.
+- **Style:** white, 1px Strong Hairline, 10px radius for the main search and the 112px-min assistant textarea.
 - **Focus:** Ink border plus the 3px 6% ink halo; no glow color.
 - **Density:** the assistant textarea is 15px/1.5 with 12–13px padding; the chat composer is borderless inside an 11px-radius row that carries the focus treatment.
-- **Split amounts:** right-aligned, tabular, 11.5px/650, 112px wide; blur reformats to Argentine grouping.
 
 ### Navigation
 - **Desktop sidebar:** 232px white, 20px top and 14px side padding, 38px red rounded-square mark with a white ticket glyph, 18px/800 wordmark and an 11px/700 0.1em uppercase sub-line. Groups are 11px/700 uppercase Muted Slate labels; items are 40px tall, 9px radius, 13px/550 Slate with 1.75px icons. Hover is Haze; active is Red Wash with Red Ink and weight 650. External links add a 12px 40%-opacity arrow.
 - **Footer:** a 34px avatar tile, 12px/650 name, 11px Muted Slate role, then a 30px icon button; separated by a 1px Hairline.
 - **Compact:** 52px sticky white topbar with a 40px menu button, a 26px red mark and the 14px/800 wordmark; the context label sits right. Sidebar becomes a 286px off-canvas drawer with a scrim and a 32px close button.
 
-### Payment Rail (signature)
-The cart rail (320–400px) is the checkout instrument. Header: 17px cart icon, 15px/700 "Carrito", an 11px tabular count badge and a Red Ink Vaciar text button. Under it, 22px context pills for Mostrador and Caja 1 plus an 11px uppercase date. The line list is the only flexible region; each line pairs a 42px tinted category thumbnail with a two-line name, an 11px unit price, a 40px stepper (30×32 step buttons, 12px/700 tabular quantity) and a 12px/750 line total. The checkout block holds a 27px/750 tabular total over an 11px article count, a 2×2 grid of 40px payment tiles, and the 48px green Cobrar.
+### Checkout Rail (signature)
+The cart rail (320–400px) is the checkout instrument. Header: 17px cart icon, 15px/700 "Carrito", an 11px tabular count badge and a Red Ink Vaciar text button. Under it, 22px context pills for Mostrador and Caja 1 plus an 11px uppercase date. The line list is the only flexible region; each line pairs a 42px tinted category thumbnail with a two-line name, an 11px unit price, a 40px stepper (30×32 step buttons, 12px/700 tabular quantity) and a 12px/750 line total. The checkout block holds the 27px/750 tabular total and the 48px green Cobrar.
 
-Payment tiles carry a 16px muted icon and an 11px label; selection turns the border and text Ink, adds the inset ink ring, and fades in a 15px green circular check. Dividing the payment reveals one 32px amount field per selected method and a status note that moves through Red Ink (over), Amber (short), and Green Ink (ready). The CTA only enables when the cart has items and the selected method is "total completo" or the split amounts sum exactly.
+The CTA enables as soon as the cart has items and submits the sale directly, without entering a payment method.
 
 ### Receipt (signature)
-After a sale, the rail becomes a receipt: a 52px green circle with a check, a green Cobrada chip, "Venta N°…", the 36px tabular total, a one-line article and stock note, a sold-line list (quantity, name, line total) capped at 160px, a dashed-top-and-bottom payment block, a 44px "Nueva venta" button and a "Ver en administración" text link. It replaces the live cart in place; scanning again dismisses it.
+After a sale, the rail becomes a receipt: a 52px green circle with a check, a green Cobrada chip, "Venta N°…", the 36px tabular total, a one-line article and stock note, a sold-line list (quantity, name, line total) capped at 160px, a 44px "Nueva venta" button and a "Ver en administración" text link. It replaces the live cart in place; scanning again dismisses it.
 
 ### Assistant and Chat
 The assistant uses a 330px "Consultas rápidas" panel: 28px icon tiles on Haze, 11.5px/650 titles, 11px queries separated by hairlines, and a shield note that states the read-only contract. The composer is a 16px-radius panel with an uppercase 11px label, a 112px textarea, an 11px tabular character count and the red Consultar. Answers sit in a 16px panel: a 12px/750 header with a green "Datos del POS" badge, the echoed question in a Haze box, and 14px/1.65 prose capped at 72ch.
@@ -356,7 +342,7 @@ Toasts are fixed Ink bars at the bottom center, 11.5px white text, 10px radius a
 - **Do** place category tints only behind pictograms and thumbnails, paired with their dark category ink.
 - **Do** hold primary controls at 40px, dense cart steppers at 32px inside a 40px stepper, and never below a 24px target.
 - **Do** keep total, count and the pay CTA visible while cart lines flex, and use the compact cart bar until the rail is in view.
-- **Do** format pesos as "$ 4.500" and pair every abbreviated payment label with a visually hidden full label.
+- **Do** format pesos as "$ 4.500".
 - **Do** author pictograms as SVG: 1.75px strokes for UI, 1.5px for category art.
 
 ### Don't:

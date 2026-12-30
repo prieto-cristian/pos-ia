@@ -1,7 +1,43 @@
+from decimal import Decimal
 from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
+
+from productos.models import Producto, Proveedor
+from ventas.models import DetalleVenta, Venta
+
+from .consultas import resumen_ventas
+
+
+class ResumenVentasTests(TestCase):
+    def test_resumen_informa_cantidad_unidades_e_importe_vendido(self):
+        proveedor = Proveedor.objects.create(
+            razon_social="Distribuidora SA",
+            cuit="30-12345678-9",
+        )
+        producto = Producto.objects.create(
+            nombre="Yerba mate",
+            precio_venta=Decimal("1500.00"),
+            costo=Decimal("1000.00"),
+            proveedor=proveedor,
+        )
+        venta = Venta.objects.create()
+        DetalleVenta.objects.create(
+            venta=venta,
+            producto=producto,
+            cantidad=2,
+            precio_unitario=Decimal("1500.00"),
+            costo_unitario=Decimal("1000.00"),
+        )
+
+        resumen = resumen_ventas()
+
+        self.assertEqual(resumen["cantidad_ventas"], 1)
+        self.assertEqual(resumen["unidades_vendidas"], 2)
+        self.assertEqual(resumen["importe_vendido"], "3000.00")
+        self.assertNotIn("importe_cobrado", resumen)
+        self.assertNotIn("saldo_pendiente", resumen)
 
 
 class AsistenteViewTests(TestCase):

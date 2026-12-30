@@ -183,14 +183,6 @@
                         {% endfor %}
                     </ul>
                 {% endif %}
-                <dl class="success-payments">
-                    {% for pago in venta_pagos %}
-                        <div>
-                            <dt>{{ pago.get_medio_pago_display }}</dt>
-                            <dd>{{ pago.importe|pesos }}</dd>
-                        </div>
-                    {% endfor %}
-                </dl>
                 <div class="success-actions">
                     <button class="btn btn--green" type="button"
                             id="new-sale">
@@ -312,45 +304,11 @@
                               aria-live="polite">{{ total|pesos }}</strong>
                 </div>
 
-                <div class="payment-block">
-                    <div class="payment-methods" role="group"
-                         aria-label="Medio de pago">
-                        {% for valor, etiqueta in medios_pago %}
-                            <div class="pay-method-row">
-                                <button class="pay-method" type="button"
-                                        data-method="{{ valor }}"
-                                        aria-pressed="false">
-                                    <svg class="icon pm-icon" aria-hidden="true">
-                                        {% if valor == "EFECTIVO" %}
-                                            <use href="#i-cash"></use>
-                                        {% elif valor == "TARJETA" %}
-                                            <use href="#i-card"></use>
-                                        {% elif valor == "QR" %}
-                                            <use href="#i-qr"></use>
-                                        {% else %}
-                                            <use href="#i-transfer"></use>
-                                        {% endif %}
-                                    </svg>
-                                    <span class="pm-label">{{ etiqueta }}</span>
-                                    <span class="pm-check" aria-hidden="true">
-                                        <svg class="icon icon--xs"><use href="#i-check"></use></svg>
-                                    </span>
-                                </button>
-                            </div>
-                        {% endfor %}
-                    </div>
-
-                    <p class="payment-note" id="payment-note" role="status">
-                        Elegí uno o más medios de pago.
-                    </p>
-                </div>
-
                 <form method="post" action="{% url 'registrar_venta' %}"
                       id="form-pago">
                     {% csrf_token %}
                     <input type="hidden" name="items" id="items-input"
                            value="{{ items }}">
-                    <div id="payment-inputs"></div>
                     <button class="pay-btn" type="submit" id="pay-btn" disabled>
                         <span>Cobrar</span>
                         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>

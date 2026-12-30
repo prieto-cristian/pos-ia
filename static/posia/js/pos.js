@@ -47,17 +47,6 @@
     const cartTotalMeta = document.getElementById("cart-total-meta");
     const cartClear = document.getElementById("cart-clear");
     const itemsInput = document.getElementById("items-input");
-    const paymentInputs = document.getElementById("payment-inputs");
-    const paymentNote = document.getElementById("payment-note");
-    const methodButtons = Array.from(
-        document.querySelectorAll(".pay-method")
-    );
-    const methodLabels = new Map(
-        methodButtons.map((button) => [
-            button.dataset.method,
-            button.querySelector(".pm-label").textContent.trim(),
-        ])
-    );
     const form = document.getElementById("form-pago");
     const payBtn = document.getElementById("pay-btn");
     const saleSuccess = document.getElementById("sale-success");
@@ -72,8 +61,6 @@
 
     const state = {
         items: new Map(),
-        methods: new Set(),
-        amounts: new Map(),
     };
 
     let activeCategory = "todos";
@@ -154,35 +141,6 @@
             !cartInView &&
             !successVisible
         );
-    };
-
-    const parseAmount = (raw) => {
-        if (!raw) {
-            return 0;
-        }
-        let value = String(raw).replace(/[^\d.,-]/g, "").trim();
-        if (!value) {
-            return 0;
-        }
-        if (value.includes(",") && value.includes(".")) {
-            value = value.replace(/\./g, "").replace(",", ".");
-        } else if (value.includes(",")) {
-            value = value.replace(",", ".");
-        } else if (/^-?\d{1,3}(\.\d{3})+$/.test(value)) {
-            value = value.replace(/\./g, "");
-        }
-        const number = Number(value);
-        if (!Number.isFinite(number) || number < 0) {
-            return 0;
-        }
-        return Math.round(number * 100);
-    };
-
-    const amountFor = (method) => {
-        if (state.methods.size === 1) {
-            return totalCents();
-        }
-        return parseAmount(state.amounts.get(method) || "");
     };
 
     const dismissToast = () => {
@@ -383,128 +341,9 @@
         return line;
     };
 
-    const renderMethods = () => {
-        methodButtons.forEach((button) => {
-            button.setAttribute(
-                "aria-pressed",
-                state.methods.has(button.dataset.method) ? "true" : "false"
-            );
-        });
-        methodButtons.forEach((button) => {
-            button.parentElement
-                ?.querySelectorAll(".split-input")
-                .forEach((input) => input.remove());
-        });
-
-        if (state.methods.size < 2) {
-            return;
-        }
-
-        state.methods.forEach((method) => {
-            const button = methodButtons.find(
-                (candidate) => candidate.dataset.method === method
-            );
-            if (!button) {
-                return;
-            }
-
-            const input = document.createElement("input");
-            input.type = "text";
-            input.id = `importe-${method}`;
-            input.className = "split-input";
-            input.inputMode = "decimal";
-            input.autocomplete = "off";
-            input.placeholder = "0";
-            input.setAttribute(
-                "aria-label",
-                `Importe para ${methodLabels.get(method) || method}`
-            );
-            input.value = state.amounts.get(method) || "";
-
-            input.addEventListener("input", () => {
-                state.amounts.set(method, input.value);
-                refreshPaymentState();
-            });
-
-            input.addEventListener("blur", () => {
-                if (!input.value.trim()) {
-                    return;
-                }
-                const cents = parseAmount(input.value);
-                input.value = money(cents).replace("$ ", "");
-                state.amounts.set(method, input.value);
-                refreshPaymentState();
-            });
-
-            button.parentElement.append(input);
-        });
-    };
-
     const refreshPaymentState = () => {
-        const count = state.items.size;
-        const total = totalCents();
-        const methods = Array.from(state.methods);
-        const label = methods.length
-            ? methodLabels.get(methods[0]) || methods[0]
-            : "";
-        const single = methods.length === 1;
-        const amounts = methods.map((method) =>
-            single ? total : amountFor(method)
-        );
-        const sum = amounts.reduce((accumulator, value) => accumulator + value, 0);
-        const splitReady =
-            methods.length >= 2 && sum === total;
-
-        canPay =
-            count > 0 &&
-            methods.length > 0 &&
-            (single || splitReady);
-
+        canPay = state.items.size > 0;
         payBtn.disabled = !canPay;
-
-        paymentNote.classList.remove("is-ready", "is-short", "is-over");
-        if (count === 0) {
-            paymentNote.textContent = "Agregá productos para cobrar.";
-        } else if (methods.length === 0) {
-            paymentNote.textContent = "Elegí uno o más medios de pago.";
-        } else if (single) {
-            paymentNote.textContent = `${label} · total completo.`;
-            paymentNote.classList.add("is-ready");
-        } else if (
-            methods.every(
-                (method) => parseAmount(state.amounts.get(method) || "") === 0
-            )
-        ) {
-            paymentNote.textContent = "Completá los importes de cada medio.";
-        } else if (sum < total) {
-            paymentNote.textContent = `Faltan ${money(
-                total - sum
-            )} para completar el total.`;
-            paymentNote.classList.add("is-short");
-        } else if (sum > total) {
-            paymentNote.textContent = `Los importes superan el total por ${money(
-                sum - total
-            )}.`;
-            paymentNote.classList.add("is-over");
-        } else {
-            paymentNote.textContent = "Listo para cobrar.";
-            paymentNote.classList.add("is-ready");
-        }
-
-        paymentInputs.replaceChildren();
-        methods.forEach((method, index) => {
-            const methodInput = document.createElement("input");
-            methodInput.type = "hidden";
-            methodInput.name = "medio_pago";
-            methodInput.value = method;
-
-            const amountInput = document.createElement("input");
-            amountInput.type = "hidden";
-            amountInput.name = `importe_${method}`;
-            amountInput.value = (amounts[index] / 100).toFixed(2);
-
-            paymentInputs.append(methodInput, amountInput);
-        });
     };
 
     const focusAfterRender = (focus) => {
@@ -575,17 +414,11 @@
         itemsInput.value = JSON.stringify(itemsPayload());
 
         updateCards();
-        renderMethods();
         refreshPaymentState();
         persist();
         updateMobileBar();
 
         focusAfterRender(options.focus);
-    };
-
-    const resetPayments = () => {
-        state.methods.clear();
-        state.amounts.clear();
     };
 
     const changeQuantity = (id, delta, options = {}) => {
@@ -608,10 +441,6 @@
         } else {
             const limit = stock > 0 ? stock : 99;
             state.items.set(key, Math.min(next, limit));
-        }
-
-        if (state.items.size === 0) {
-            resetPayments();
         }
 
         renderCart({
@@ -655,9 +484,6 @@
 
     const removeProduct = (id) => {
         state.items.delete(String(id));
-        if (state.items.size === 0) {
-            resetPayments();
-        }
         renderCart({ focus: { type: "search" } });
     };
 
@@ -667,7 +493,6 @@
         }
         const snapshot = new Map(state.items);
         state.items.clear();
-        resetPayments();
         renderCart({ focus: { type: "search" } });
         if (announce) {
             showToast("Carrito vaciado.", {
@@ -860,36 +685,6 @@
 
     cartClear.addEventListener("click", () => clearCart(true));
 
-    methodButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const method = button.dataset.method;
-            if (state.methods.has(method)) {
-                state.methods.delete(method);
-                state.amounts.delete(method);
-            } else {
-                state.methods.add(method);
-                if (state.methods.size >= 2) {
-                    state.methods.forEach((selected) => {
-                        if (!state.amounts.has(selected)) {
-                            state.amounts.set(selected, "");
-                        }
-                    });
-                }
-            }
-            if (state.methods.size <= 1) {
-                state.amounts.clear();
-            }
-            renderMethods();
-            refreshPaymentState();
-            if (state.methods.size >= 2) {
-                const first = document.querySelector(".split-input");
-                if (first && !first.value) {
-                    first.focus();
-                }
-            }
-        });
-    });
-
     form.addEventListener("submit", (event) => {
         if (!canPay) {
             event.preventDefault();
@@ -940,7 +735,7 @@
             if (!payBtn.disabled) {
                 payBtn.focus();
             } else {
-                methodButtons[0]?.focus();
+                search.focus();
             }
             return;
         }

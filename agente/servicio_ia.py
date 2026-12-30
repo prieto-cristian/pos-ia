@@ -35,9 +35,8 @@ período, limita la consulta a ese período. El ranking se basa en unidades
 vendidas, no en importe ni rentabilidad. No pidas fechas cuando no se
 indicó un período.
 
-Para consultas sobre ventas y pagos de un período, usa resumir_ventas.
-Diferencia importe vendido, importe cobrado y saldo pendiente.
-No presentes el importe vendido como si fuera lo cobrado.
+Para consultas sobre ventas de un período, usa resumir_ventas.
+Devuelve cantidad de ventas, unidades vendidas e importe vendido.
 
 Para comparar la evolución de las ventas, usá la herramienta de comparación.
 Si el usuario no especifica un período, compará el mes actual con el período

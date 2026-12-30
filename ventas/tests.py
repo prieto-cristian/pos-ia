@@ -10,7 +10,7 @@ from django.urls import reverse
 from productos.models import Categoria, Producto, Proveedor
 from ventas.templatetags.formato import pesos
 
-from .models import DetalleVenta, Pago, Venta
+from .models import DetalleVenta, Venta
 
 
 def _json_script(response, element_id):
@@ -69,13 +69,8 @@ class CajaBaseTests(TestCase):
         )
         self.cafe.categorias.add(self.bebidas)
 
-    def datos_de_venta(self, items, pagos=()):
-        datos = {"items": json.dumps(items)}
-        if pagos:
-            datos["medio_pago"] = [medio for medio, _ in pagos]
-            for medio, importe in pagos:
-                datos[f"importe_{medio}"] = str(importe)
-        return datos
+    def datos_de_venta(self, items):
+        return {"items": json.dumps(items)}
 
 
 class RaizTests(TestCase):
@@ -94,7 +89,7 @@ class FormatoPesosTests(TestCase):
 
 
 class CajaTests(CajaBaseTests):
-    def test_caja_muestra_buscador_carrito_vacio_y_medios_de_pago(self):
+    def test_caja_no_ofrece_medios_de_pago_ni_pago_dividido(self):
         response = self.client.get(reverse("pos"))
 
         self.assertEqual(response.status_code, 200)
@@ -104,19 +99,11 @@ class CajaTests(CajaBaseTests):
         self.assertEqual(items_iniciales(response), [])
         self.assertContains(response, "Carrito vacío")
         self.assertContains(response, 'id="form-pago"')
-
-        medios = re.findall(
-            r'data-method="([A-Z]+)"', response.content.decode()
-        )
-        self.assertEqual(
-            medios,
-            [
-                Pago.MedioPago.EFECTIVO.value,
-                Pago.MedioPago.TARJETA.value,
-                Pago.MedioPago.QR.value,
-                Pago.MedioPago.TRANSFERENCIA.value,
-            ],
-        )
+        self.assertContains(response, 'id="pay-btn"')
+        self.assertNotContains(response, "data-method=")
+        self.assertNotContains(response, 'id="payment-note"')
+        self.assertNotContains(response, 'id="payment-inputs"')
+        self.assertNotContains(response, "payment-methods")
 
     def test_caja_incluye_el_catalogo_activo_y_excluye_inactivos(self):
         inactivo = Producto.objects.create(
@@ -189,7 +176,7 @@ class CajaTests(CajaBaseTests):
 
 
 class RegistrarVentaTests(CajaBaseTests):
-    def test_registrar_venta_crea_detalles_y_un_pago_por_el_total(self):
+    def test_registrar_venta_sin_forma_de_pago_guarda_detalles_y_descuenta_stock(self):
         items = [
             {"producto_id": self.yerba.pk, "cantidad": 2},
             {"producto_id": self.cafe.pk, "cantidad": 1},
@@ -197,9 +184,7 @@ class RegistrarVentaTests(CajaBaseTests):
 
         response = self.client.post(
             reverse("registrar_venta"),
-            self.datos_de_venta(
-                items, [(Pago.MedioPago.EFECTIVO, "5500.00")]
-            ),
+            {"items": json.dumps(items)},
         )
 
         self.assertEqual(response.status_code, 302)
@@ -217,130 +202,36 @@ class RegistrarVentaTests(CajaBaseTests):
         self.assertEqual(detalle_cafe.precio_unitario, Decimal("2500.00"))
         self.assertEqual(detalle_cafe.costo_unitario, Decimal("1800.00"))
 
-        self.assertEqual(venta.pagos.count(), 1)
-        pago = venta.pagos.get()
-        self.assertEqual(pago.medio_pago, Pago.MedioPago.EFECTIVO)
-        self.assertEqual(pago.importe, Decimal("5500.00"))
-        self.assertEqual(venta.total_pagado, Decimal("5500.00"))
-
         self.yerba.refresh_from_db()
         self.cafe.refresh_from_db()
         self.assertEqual(self.yerba.stock, 8)
         self.assertEqual(self.cafe.stock, 7)
 
-        page = self.client.get(reverse("pos"))
-        self.assertContains(page, f"Venta N°{venta.pk}")
-        self.assertContains(page, 'id="sale-success"')
-        self.assertContains(page, "Cobrada")
-        self.assertContains(page, pesos(Decimal("5500.00")))
-        self.assertContains(page, "Efectivo")
-        self.assertContains(page, 'class="success-lines"')
-        self.assertContains(page, "2×")
-        self.assertContains(page, "1×")
-        self.assertContains(page, pesos(Decimal("3000.00")))
-        self.assertEqual(items_enviados(page), [])
-
-    def test_registrar_venta_con_varios_medios_guarda_cada_importe(self):
+    def test_confirmacion_muestra_venta_sin_detalle_de_pagos(self):
         items = [{"producto_id": self.yerba.pk, "cantidad": 2}]
-
-        response = self.client.post(
-            reverse("registrar_venta"),
-            self.datos_de_venta(
-                items,
-                [
-                    (Pago.MedioPago.EFECTIVO, "2000.00"),
-                    (Pago.MedioPago.TARJETA, "1000.00"),
-                ],
-            ),
-        )
-
-        self.assertEqual(response.status_code, 302)
-        venta = Venta.objects.get()
-        self.assertEqual(
-            {
-                pago.medio_pago: pago.importe
-                for pago in venta.pagos.all()
-            },
-            {
-                Pago.MedioPago.EFECTIVO: Decimal("2000.00"),
-                Pago.MedioPago.TARJETA: Decimal("1000.00"),
-            },
-        )
-        self.assertEqual(venta.monto_restante, Decimal("0.00"))
-
-        page = self.client.get(reverse("pos"))
-        self.assertContains(page, "Efectivo")
-        self.assertContains(page, "Tarjeta")
-        self.assertContains(page, pesos(Decimal("2000.00")))
-        self.assertContains(page, pesos(Decimal("1000.00")))
-
-    def test_el_ticket_abrevia_transferencia_sin_perder_la_etiqueta(self):
-        items = [{"producto_id": self.yerba.pk, "cantidad": 1}]
 
         self.client.post(
             reverse("registrar_venta"),
-            self.datos_de_venta(
-                items, [(Pago.MedioPago.TRANSFERENCIA, "1500.00")]
-            ),
+            {"items": json.dumps(items)},
         )
+        venta = Venta.objects.get()
         page = self.client.get(reverse("pos"))
 
-        self.assertContains(page, "Transf.")
-        self.assertContains(page, "Pagos: Transferencia")
-
-    def test_registrar_venta_sin_importe_asigna_el_total_al_unico_medio(self):
-        items = [{"producto_id": self.yerba.pk, "cantidad": 1}]
-        datos = {
-            "items": json.dumps(items),
-            "medio_pago": Pago.MedioPago.QR.value,
-        }
-
-        response = self.client.post(reverse("registrar_venta"), datos)
-
-        self.assertEqual(response.status_code, 302)
-        pago = Pago.objects.get()
-        self.assertEqual(pago.importe, Decimal("1500.00"))
-
-    def test_importes_que_no_suman_el_total_no_registran_nada(self):
-        items = [
-            {"producto_id": self.yerba.pk, "cantidad": 2},
-            {"producto_id": self.cafe.pk, "cantidad": 1},
-        ]
-
-        response = self.client.post(
-            reverse("registrar_venta"),
-            self.datos_de_venta(
-                items,
-                [
-                    (Pago.MedioPago.EFECTIVO, "3000.00"),
-                    (Pago.MedioPago.TARJETA, "2000.00"),
-                ],
-            ),
-        )
-
-        self.assertEqual(response.status_code, 302)
-        page = self.client.get(reverse("pos"))
-        self.assertContains(
-            page,
-            "Los importes deben sumar exactamente el total de la venta",
-        )
-        self.assertEqual(items_enviados(page), items)
-        self.assertEqual(Venta.objects.count(), 0)
-        self.assertEqual(DetalleVenta.objects.count(), 0)
-        self.assertEqual(Pago.objects.count(), 0)
-
-        self.yerba.refresh_from_db()
-        self.cafe.refresh_from_db()
-        self.assertEqual(self.yerba.stock, 10)
-        self.assertEqual(self.cafe.stock, 8)
+        self.assertContains(page, f"Venta N°{venta.pk}")
+        self.assertContains(page, "Cobrada")
+        self.assertContains(page, pesos(Decimal("3000.00")))
+        self.assertContains(page, "Yerba mate")
+        self.assertContains(page, 'class="success-lines"')
+        self.assertContains(page, "2×")
+        self.assertNotContains(page, "success-payments")
+        self.assertNotContains(page, "Efectivo")
+        self.assertNotContains(page, "Tarjeta")
+        self.assertNotContains(page, "Transferencia")
 
     def test_registrar_sin_productos_avisa_y_no_crea_venta(self):
         response = self.client.post(
             reverse("registrar_venta"),
-            {
-                "items": "[]",
-                "medio_pago": Pago.MedioPago.EFECTIVO.value,
-            },
+            {"items": "[]"},
         )
 
         self.assertEqual(response.status_code, 302)
@@ -348,22 +239,6 @@ class RegistrarVentaTests(CajaBaseTests):
         self.assertContains(page, "Agregá al menos un producto")
         self.assertContains(page, "Carrito vacío")
         self.assertEqual(Venta.objects.count(), 0)
-        self.assertEqual(Pago.objects.count(), 0)
-
-    def test_registrar_sin_medio_de_pago_avisa_y_conserva_el_carrito(self):
-        items = [{"producto_id": self.yerba.pk, "cantidad": 1}]
-
-        response = self.client.post(
-            reverse("registrar_venta"),
-            {"items": json.dumps(items)},
-        )
-
-        self.assertEqual(response.status_code, 302)
-        page = self.client.get(reverse("pos"))
-        self.assertContains(page, "Elegí un medio de pago")
-        self.assertEqual(items_enviados(page), items)
-        self.assertEqual(Venta.objects.count(), 0)
-        self.assertEqual(Pago.objects.count(), 0)
 
     def test_registrar_venta_deja_stock_en_cero_si_supera_el_disponible(
         self,
@@ -374,9 +249,7 @@ class RegistrarVentaTests(CajaBaseTests):
 
         response = self.client.post(
             reverse("registrar_venta"),
-            self.datos_de_venta(
-                items, [(Pago.MedioPago.EFECTIVO, "4500.00")]
-            ),
+            self.datos_de_venta(items),
         )
 
         self.assertEqual(response.status_code, 302)
@@ -388,9 +261,7 @@ class RegistrarVentaTests(CajaBaseTests):
         items = [{"producto_id": self.yerba.pk, "cantidad": 1}]
         self.client.post(
             reverse("registrar_venta"),
-            self.datos_de_venta(
-                items, [(Pago.MedioPago.EFECTIVO, "1500.00")]
-            ),
+            self.datos_de_venta(items),
         )
         venta = Venta.objects.get()
 
@@ -403,49 +274,17 @@ class RegistrarVentaTests(CajaBaseTests):
 
 
 class CarritoRestauradoTests(CajaBaseTests):
-    def test_un_error_devuelve_las_lineas_y_los_totales_del_carrito(self):
-        items = [
-            {"producto_id": self.yerba.pk, "cantidad": 2},
-            {"producto_id": self.cafe.pk, "cantidad": 1},
-        ]
-
-        response = self.client.post(
-            reverse("registrar_venta"),
-            self.datos_de_venta(items),
-        )
-
-        self.assertEqual(response.status_code, 302)
-        page = self.client.get(reverse("pos"))
-
-        self.assertContains(page, "Elegí un medio de pago")
-        self.assertEqual(items_enviados(page), items)
-        self.assertEqual(items_iniciales(page), items)
-        self.assertContains(page, f'data-producto-id="{self.yerba.pk}"')
-        self.assertContains(page, f'data-producto-id="{self.cafe.pk}"')
-        self.assertContains(page, 'data-cantidad="2"')
-        self.assertContains(page, 'data-cantidad="1"')
-        self.assertContains(page, f"{pesos(Decimal('1500.00'))} c/u")
-        self.assertContains(page, pesos(Decimal("3000.00")))
-        self.assertContains(page, pesos(Decimal("2500.00")))
-        self.assertContains(page, pesos(Decimal("5500.00")))
-        self.assertContains(
-            page,
-            "Escaneá un código o elegí un producto del catálogo",
-            count=None,
-        )
-
     def test_el_aviso_de_error_se_muestra_una_sola_vez(self):
-        items = [{"producto_id": self.yerba.pk, "cantidad": 1}]
         self.client.post(
             reverse("registrar_venta"),
-            {"items": json.dumps(items)},
+            {"items": "[]"},
         )
 
         primera = self.client.get(reverse("pos"))
         segunda = self.client.get(reverse("pos"))
 
-        self.assertContains(primera, "Elegí un medio de pago")
-        self.assertNotContains(segunda, "Elegí un medio de pago")
+        self.assertContains(primera, "Agregá al menos un producto")
+        self.assertNotContains(segunda, "Agregá al menos un producto")
         self.assertEqual(items_enviados(segunda), [])
 
 

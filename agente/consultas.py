@@ -5,7 +5,7 @@ from django.db.models import F, Sum
 from django.utils import timezone
 
 from productos.models import Producto
-from ventas.models import DetalleVenta, Pago, Venta
+from ventas.models import DetalleVenta, Venta
 
 
 def _leer_fecha(valor, nombre_parametro):
@@ -225,15 +225,6 @@ def resumen_ventas(desde=None, hasta=None):
     importe_vendido = totales_detalles["importe"] or Decimal("0.00")
     unidades_vendidas = totales_detalles["unidades"] or 0
 
-    importe_cobrado = (
-        Pago.objects
-        .filter(venta__in=ventas_qs)
-        .aggregate(total=Sum("importe"))["total"]
-        or Decimal("0.00")
-    )
-
-    saldo_pendiente = importe_vendido - importe_cobrado
-
     return {
         "desde": fecha_desde.isoformat() if fecha_desde else None,
         "hasta": fecha_hasta.isoformat() if fecha_hasta else None,
@@ -245,8 +236,6 @@ def resumen_ventas(desde=None, hasta=None):
         "cantidad_ventas": ventas_qs.count(),
         "unidades_vendidas": unidades_vendidas,
         "importe_vendido": format(importe_vendido, ".2f"),
-        "importe_cobrado": format(importe_cobrado, ".2f"),
-        "saldo_pendiente": format(saldo_pendiente, ".2f"),
     }
 
 def calcular_rotacion_stock(desde, hasta, limite=10):

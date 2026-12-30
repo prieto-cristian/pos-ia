@@ -81,7 +81,7 @@ def resumir_ventas(
     desde: str = "",
     hasta: str = "",
 ):
-    """Resume las ventas y los pagos de un período.
+    """Resume las ventas de un período: cantidad, unidades e importe vendido.
 
     Si no se indica período, usa todo el historial disponible.
 

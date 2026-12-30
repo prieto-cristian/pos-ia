@@ -14,15 +14,6 @@ class Venta(models.Model):
             total=Sum(F("precio_unitario") * F("cantidad"))
         )["total"] or Decimal("0")
 
-    @property
-    def total_pagado(self):
-        return self.pagos.aggregate(total=Sum("importe"))["total"] or \
-            Decimal("0")
-
-    @property
-    def monto_restante(self):
-        return self.monto_total - self.total_pagado
-
     def __str__(self):
         return f"Venta N°{self.pk}"
 
@@ -47,24 +38,4 @@ class DetalleVenta(models.Model):
     class Meta:
         verbose_name = "Item de venta"
         verbose_name_plural = "Items de venta"
-
-
-class Pago(models.Model):
-    class MedioPago(models.TextChoices):
-        TARJETA = "TARJETA", "Tarjeta"
-        QR = "QR", "QR"
-        EFECTIVO = "EFECTIVO", "Efectivo"
-        TRANSFERENCIA = "TRANSFERENCIA", "Transferencia"
-    
-    medio_pago = models.CharField(max_length=50, choices=MedioPago.choices)
-    venta = models.ForeignKey(Venta, on_delete=models.CASCADE, 
-                              related_name="pagos")
-    importe = models.DecimalField(max_digits=12, decimal_places=2)
-
-    def __str__(self):
-        return f"{self.medio_pago}"
-
-    class Meta:
-        verbose_name = "Pago"                
-        verbose_name_plural = "Pagos"
         

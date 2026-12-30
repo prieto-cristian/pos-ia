@@ -22,8 +22,8 @@ CONSULTAS = [
     },
     {
         "icono": "i-cash",
-        "titulo": "Ventas y cobros",
-        "pregunta": "¿Cuánto vendí y cuánto cobré esta semana?",
+        "titulo": "Ventas",
+        "pregunta": "¿Cuánto vendí esta semana?",
     },
     {
         "icono": "i-compare",
