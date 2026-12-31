@@ -29,16 +29,24 @@
     const columnsKey = "posia.columns.v1";
 
     const search = document.getElementById("busqueda");
+    const searchForm = document.getElementById("search-form");
+    const badges = document.getElementById("badges");
     const searchClear = document.getElementById("search-clear");
-    const productGrid = document.getElementById("product-grid");
+    const resultados = document.getElementById("resultados");
     const catalogCount = document.getElementById("catalog-count");
-    const catalogEmpty = document.getElementById("catalog-empty");
-    const clearFilters = document.getElementById("clear-filters");
-    const cards = Array.from(document.querySelectorAll(".product-card"));
     const catTabs = Array.from(document.querySelectorAll(".cat-tab"));
     const columnButtons = Array.from(
         document.querySelectorAll(".segmented-btn")
     );
+    let productGrid = resultados
+        ? resultados.querySelector("#product-grid")
+        : null;
+    let catalogEmpty = resultados
+        ? resultados.querySelector("#catalog-empty")
+        : null;
+    let cards = resultados
+        ? Array.from(resultados.querySelectorAll(".product-card"))
+        : [];
 
     const cartItems = document.getElementById("cart-items");
     const cartEmpty = document.getElementById("cart-empty");
@@ -63,8 +71,36 @@
         items: new Map(),
     };
 
-    let activeCategory = "todos";
-    let query = "";
+    const leerJsonScript = (id, valorPorDefecto) => {
+        const node = document.getElementById(id);
+        if (!node) {
+            return valorPorDefecto;
+        }
+        try {
+            return JSON.parse(node.textContent);
+        } catch (error) {
+            return valorPorDefecto;
+        }
+    };
+
+    const busquedasIniciales = leerJsonScript("pos-busquedas", []);
+    const categoriaInicial = leerJsonScript(
+        "pos-categoria-activa",
+        "todos"
+    );
+
+    let confirmadas = Array.isArray(busquedasIniciales)
+        ? busquedasIniciales
+              .map((busqueda) => String(busqueda || "").trim())
+              .filter(Boolean)
+        : [];
+    let activeCategory =
+        typeof categoriaInicial === "string" && categoriaInicial
+            ? categoriaInicial
+            : "todos";
+    let searchProgramada = null;
+    let ultimaPeticion = 0;
+    let columns = "3";
     let canPay = false;
     let cartInView = false;
     let toastElement = null;
@@ -77,14 +113,19 @@
             .toLowerCase()
             .trim();
 
-    cards.forEach((card) => {
-        card.dataset.search = normalize(
-            `${card.dataset.name} ${card.dataset.code}`
-        );
-    });
-
-    const emptyTitle = catalogEmpty.querySelector(".empty-title");
-    const emptyTitleDefault = emptyTitle.textContent;
+    const searchUrl = (() => {
+        if (searchForm) {
+            const action = searchForm.getAttribute("action");
+            if (action) {
+                try {
+                    return new URL(action, window.location.href).pathname;
+                } catch (error) {
+                    /* Usa la ruta actual como respaldo. */
+                }
+            }
+        }
+        return window.location.pathname;
+    })();
 
     const ars = new Intl.NumberFormat("es-AR", {
         maximumFractionDigits: 0,
@@ -465,12 +506,6 @@
         dismissSuccess();
         state.items.set(key, current + 1);
 
-        if (options.clearSearch) {
-            search.value = "";
-            query = "";
-            applyFilters();
-        }
-
         renderCart({
             justAdded: key,
             focus: options.focus || null,
@@ -507,65 +542,216 @@
         }
     };
 
-    const applyFilters = () => {
+    const updateSearchClear = () => {
+        if (searchClear) {
+            searchClear.hidden = !search.value;
+        }
+    };
+
+    const drawBadges = () => {
+        if (!badges) {
+            return;
+        }
+        badges.replaceChildren();
+        const recientes = [...confirmadas].reverse();
+        recientes.slice(0, 3).forEach((busqueda) => {
+            const badge = document.createElement("li");
+            badge.className = "search-badge";
+            badge.textContent = busqueda;
+            badges.append(badge);
+        });
+        if (recientes.length > 3) {
+            const contador = document.createElement("li");
+            contador.className = "search-badge search-badge--count";
+            contador.textContent = `+${recientes.length - 3}`;
+            badges.append(contador);
+        }
+    };
+
+    const isSearchActive = () =>
+        confirmadas.length > 0 || search.value.trim() !== "";
+
+    const buildSearchUrl = (texto, page) => {
+        const parametros = new URLSearchParams();
+        const terminos =
+            texto && confirmadas[confirmadas.length - 1] !== texto
+                ? confirmadas.concat(texto)
+                : confirmadas.slice();
+        terminos.forEach((termino) => parametros.append("q", termino));
+        if (
+            terminos.length > 0 &&
+            activeCategory &&
+            activeCategory !== "todos"
+        ) {
+            parametros.append("cat", activeCategory);
+        }
+        if (page && String(page) !== "1") {
+            parametros.append("page", String(page));
+        }
+        const query = parametros.toString();
+        return query ? `${searchUrl}?${query}` : searchUrl;
+    };
+
+    const refreshResultRefs = () => {
+        if (!resultados) {
+            return;
+        }
+        productGrid = resultados.querySelector("#product-grid");
+        catalogEmpty = resultados.querySelector("#catalog-empty");
+        cards = Array.from(resultados.querySelectorAll(".product-card"));
+        applyColumns();
+    };
+
+    const searchFetch = async (texto, options = {}) => {
+        const peticion = ++ultimaPeticion;
+        const url = buildSearchUrl(texto, options.page);
+        try {
+            const respuesta = await fetch(url, {
+                credentials: "same-origin",
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+            if (!respuesta.ok) {
+                throw new Error("No se pudo buscar.");
+            }
+            const html = await respuesta.text();
+            // Solo aplica la respuesta más reciente: evita swaps desordenados.
+            if (peticion !== ultimaPeticion) {
+                return;
+            }
+            const pagina = new DOMParser().parseFromString(
+                html,
+                "text/html"
+            );
+            const nuevosResultados = pagina.getElementById("resultados");
+            if (!nuevosResultados || !resultados) {
+                return;
+            }
+            const nuevaCuenta = pagina.getElementById("catalog-count");
+            const cuentaTexto = nuevaCuenta
+                ? nuevaCuenta.textContent.trim()
+                : "";
+            resultados.replaceChildren(...nuevosResultados.childNodes);
+            refreshResultRefs();
+            if (confirmadas.length > 0 || texto) {
+                applyFilters({ updateCount: false });
+                if (cuentaTexto) {
+                    catalogCount.textContent = cuentaTexto;
+                }
+            } else {
+                applyFilters();
+            }
+            updateCards();
+            updateSearchClear();
+        } catch (error) {
+            // Sin conexión: se conserva lo que ya se ve.
+        }
+    };
+
+    const applyFilters = (options = {}) => {
+        const updateCount = options.updateCount !== false;
         let visible = 0;
         cards.forEach((card) => {
             const matchesCategory =
                 activeCategory === "todos" ||
                 card.dataset.cat === activeCategory;
-            const matchesQuery =
-                !query || card.dataset.search.includes(query);
-            const show = matchesCategory && matchesQuery;
-            card.hidden = !show;
-            if (show) {
+            card.hidden = !matchesCategory;
+            if (matchesCategory) {
                 visible += 1;
             }
         });
 
-        catalogCount.textContent = String(visible);
-        catalogEmpty.hidden = visible !== 0;
-        productGrid.hidden = visible === 0;
-        searchClear.hidden = !search.value;
-
-        if (query) {
-            emptyTitle.textContent = `Sin resultados para “${search.value.trim()}”`;
-        } else {
-            emptyTitle.textContent = emptyTitleDefault;
+        if (updateCount) {
+            catalogCount.textContent = String(visible);
         }
+        if (catalogEmpty) {
+            catalogEmpty.hidden = visible !== 0;
+        }
+        if (productGrid) {
+            productGrid.hidden = visible === 0;
+        }
+        updateSearchClear();
     };
 
-    const clearSearch = (focus) => {
+    const clearSearchText = (focus) => {
         search.value = "";
-        query = "";
-        applyFilters();
+        updateSearchClear();
+        clearTimeout(searchProgramada);
+        searchFetch(search.value.trim());
         if (focus) {
             search.focus();
         }
     };
 
-    const setCategory = (category) => {
+    const resetSearchState = (focus) => {
+        clearTimeout(searchProgramada);
+        confirmadas = [];
+        drawBadges();
+        search.value = "";
+        updateSearchClear();
+        searchFetch("");
+        if (focus) {
+            search.focus();
+        }
+    };
+
+    const setCategory = (category, options = {}) => {
         activeCategory = category;
         catTabs.forEach((tab) => {
             const active = tab.dataset.cat === category;
             tab.classList.toggle("is-active", active);
             tab.setAttribute("aria-pressed", active ? "true" : "false");
         });
-        applyFilters();
+        if (options.search) {
+            clearTimeout(searchProgramada);
+            searchFetch(search.value.trim());
+        } else {
+            applyFilters();
+        }
     };
 
-    const setColumns = (columns) => {
-        const value = String(columns);
-        productGrid.style.setProperty("--cols", value);
+    const applyColumns = () => {
+        if (!productGrid) {
+            return;
+        }
+        productGrid.style.setProperty("--cols", columns);
+    };
+
+    const setColumns = (value) => {
+        columns = String(value);
+        applyColumns();
         columnButtons.forEach((button) => {
-            const active = button.dataset.cols === value;
+            const active = button.dataset.cols === columns;
             button.classList.toggle("is-active", active);
             button.setAttribute("aria-pressed", active ? "true" : "false");
         });
         try {
-            window.localStorage.setItem(columnsKey, value);
+            window.localStorage.setItem(columnsKey, columns);
         } catch (error) {
             /* La preferencia es opcional. */
         }
+    };
+
+    const hybridProductFor = (texto) => {
+        const exacto = catalog.find(
+            (producto) => producto.codigo && producto.codigo === texto
+        );
+        if (exacto) {
+            return exacto;
+        }
+        const objetivo = normalize(texto);
+        if (!objetivo) {
+            return null;
+        }
+        const coincidencias = catalog.filter((producto) => {
+            const enCategoria =
+                activeCategory === "todos" ||
+                producto.categoria_slug === activeCategory;
+            return (
+                enCategoria &&
+                normalize(producto.nombre).includes(objetivo)
+            );
+        });
+        return coincidencias.length === 1 ? coincidencias[0] : null;
     };
 
     const dismissSuccess = () => {
@@ -641,64 +827,77 @@
     /* Eventos del catálogo */
 
     search.addEventListener("input", () => {
-        query = normalize(search.value);
-        applyFilters();
+        updateSearchClear();
+        clearTimeout(searchProgramada);
+        searchProgramada = window.setTimeout(() => {
+            searchFetch(search.value.trim());
+        }, 200);
     });
 
     search.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
             if (search.value) {
                 event.preventDefault();
-                clearSearch(true);
+                clearSearchText(true);
             } else {
                 search.blur();
             }
             return;
         }
-        if (event.key !== "Enter") {
+        if (event.key !== "Backspace" || search.value !== "") {
             return;
         }
         event.preventDefault();
-        const raw = search.value.trim();
-        if (!raw) {
-            return;
-        }
-        const exact = catalog.find(
-            (product) => product.codigo && product.codigo === raw
-        );
-        if (exact) {
-            addProduct(exact.id, {
-                clearSearch: true,
-                focus: { type: "search" },
-                announce: true,
-            });
-            return;
-        }
-        const visible = cards.filter((card) => !card.hidden);
-        if (visible.length === 1) {
-            addProduct(visible[0].dataset.productId, {
-                clearSearch: true,
-                focus: { type: "search" },
-                announce: true,
-            });
-        } else if (visible.length > 1) {
-            const first = visible[0].querySelector("[data-add]");
-            if (first) {
-                first.focus();
+        clearTimeout(searchProgramada);
+        confirmadas = [];
+        drawBadges();
+        search.value = "";
+        updateSearchClear();
+        searchFetch("");
+    });
+
+    if (searchForm) {
+        searchForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            clearTimeout(searchProgramada);
+            const texto = search.value.trim();
+            const productoParaAgregar = texto
+                ? hybridProductFor(texto)
+                : null;
+            if (texto) {
+                confirmadas = confirmadas.filter(
+                    (busqueda) => busqueda !== texto
+                );
+                confirmadas.push(texto);
+                drawBadges();
             }
-        }
-    });
+            search.value = "";
+            updateSearchClear();
+            searchFetch("");
+            if (productoParaAgregar) {
+                const agregado = addProduct(productoParaAgregar.id, {
+                    focus: { type: "search" },
+                    announce: true,
+                });
+                if (!agregado) {
+                    search.focus();
+                }
+            } else {
+                search.focus();
+            }
+        });
+    }
 
-    searchClear.addEventListener("click", () => clearSearch(true));
-
-    clearFilters.addEventListener("click", () => {
-        clearSearch(false);
-        setCategory("todos");
-        search.focus();
-    });
+    searchClear.addEventListener("click", () => clearSearchText(true));
 
     catTabs.forEach((tab) => {
-        tab.addEventListener("click", () => setCategory(tab.dataset.cat));
+        tab.addEventListener("click", () => {
+            const category = tab.dataset.cat;
+            if (category === activeCategory) {
+                return;
+            }
+            setCategory(category, { search: isSearchActive() });
+        });
     });
 
     columnButtons.forEach((button) => {
@@ -707,7 +906,39 @@
         });
     });
 
-    productGrid.addEventListener("click", (event) => {
+    resultados.addEventListener("click", (event) => {
+        const pageLink = event.target.closest(
+            ".catalog-pagination a.pagination-link"
+        );
+        if (pageLink) {
+            if (isSearchActive()) {
+                event.preventDefault();
+                const destino = new URL(
+                    pageLink.href,
+                    window.location.href
+                );
+                const page = destino.searchParams.get("page") || "1";
+                clearTimeout(searchProgramada);
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(
+                        null,
+                        "",
+                        destino.pathname + destino.search
+                    );
+                }
+                searchFetch(search.value.trim(), { page });
+            }
+            return;
+        }
+        if (event.target.closest("#clear-filters")) {
+            confirmadas = [];
+            drawBadges();
+            search.value = "";
+            updateSearchClear();
+            setCategory("todos");
+            search.focus();
+            return;
+        }
         const favorite = event.target.closest("[data-favorito]");
         if (favorite) {
             toggleFavorite(favorite);
@@ -812,7 +1043,7 @@
         }
 
         if (event.key === "Escape" && !typing && search.value) {
-            clearSearch(true);
+            clearSearchText(true);
         }
     });
 
@@ -847,7 +1078,17 @@
         compactMedia.addListener(onCompactChange);
     }
 
+    if (confirmadas.length > 0) {
+        search.value = "";
+    }
+    refreshResultRefs();
+    drawBadges();
+    updateSearchClear();
     hydrate();
-    applyFilters();
+    if (isSearchActive()) {
+        applyFilters({ updateCount: false });
+    } else {
+        applyFilters();
+    }
     renderCart();
 })();

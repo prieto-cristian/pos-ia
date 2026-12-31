@@ -213,6 +213,268 @@ class CajaTests(CajaBaseTests):
             self.assertNotIn("fecha_modificacion", producto)
 
 
+class BuscadorCajaTests(TestCase):
+    def setUp(self):
+        self.proveedor = Proveedor.objects.create(
+            razon_social="Distribuidora SA",
+            cuit="30-12345678-9",
+        )
+        self.almacen = Categoria.objects.create(nombre="Almacén")
+        self.bebidas = Categoria.objects.create(nombre="Bebidas")
+
+    def crear_producto(self, nombre, codigo=None, categoria=None, **extra):
+        datos = {
+            "nombre": nombre,
+            "stock": 5,
+            "precio_venta": Decimal("100.00"),
+            "costo": Decimal("50.00"),
+            "proveedor": self.proveedor,
+            "codigo_barras": codigo,
+        }
+        datos.update(extra)
+        producto = Producto.objects.create(**datos)
+        if categoria:
+            producto.categorias.add(categoria)
+        return producto
+
+    def ids(self, response):
+        return re.findall(
+            r'<article[^>]*data-product-id="(\d+)"',
+            response.content.decode(),
+        )
+
+    def test_buscador_usa_formulario_get_con_q_autofocus_y_badges(self):
+        response = self.client.get(reverse("pos"))
+        html = response.content.decode()
+
+        self.assertContains(response, 'id="search-form"')
+        self.assertContains(response, 'name="q"')
+        self.assertContains(response, "autofocus")
+        self.assertContains(response, 'id="badges"')
+        self.assertContains(response, 'aria-label="Búsquedas acumuladas"')
+        self.assertRegex(
+            html,
+            r'<input[^>]*id="busqueda"[^>]*name="q"',
+        )
+
+    def test_buscar_por_nombre_ignora_mayusculas_y_acentos(self):
+        self.crear_producto("Café en grano 500 g")
+        self.crear_producto("Té negro 100 g")
+
+        response = self.client.get(reverse("pos"), {"q": "CAFE"})
+
+        self.assertContains(response, "Café en grano 500 g")
+        self.assertNotContains(response, "Té negro 100 g")
+
+    def test_buscar_por_nombre_solo_incluye_activos(self):
+        self.crear_producto("Café en grano 500 g")
+        self.crear_producto("Café molido 250 g", activo=False)
+
+        response = self.client.get(reverse("pos"), {"q": "cafe"})
+
+        self.assertContains(response, "Café en grano 500 g")
+        self.assertNotContains(response, "Café molido 250 g")
+
+    def test_buscar_oculta_el_listado_por_defecto(self):
+        self.crear_producto("Café en grano 500 g")
+        self.crear_producto("Té negro 100 g")
+
+        response = self.client.get(reverse("pos"), {"q": "cafe"})
+
+        self.assertContains(response, "Café en grano 500 g")
+        self.assertNotContains(response, "Té negro 100 g")
+
+    def test_buscar_sin_coincidencias_muestra_aviso_y_oculta_el_listado(self):
+        self.crear_producto("Café en grano 500 g")
+
+        response = self.client.get(reverse("pos"), {"q": "yerba"})
+
+        self.assertContains(response, "No hay coincidencias.")
+        self.assertNotContains(response, "Café en grano 500 g")
+
+    def test_buscar_con_mas_de_30_coincidencias_pagina_de_a_30(self):
+        for numero in range(1, 46):
+            self.crear_producto(f"Producto {numero:02d}")
+
+        primera = self.client.get(reverse("pos"), {"q": "Producto"})
+        html = primera.content.decode()
+        self.assertEqual(len(self.ids(primera)), 30)
+        self.assertRegex(
+            html,
+            r'<span[^>]*class="pagination-range"[^>]*>\s*1-30\s*</span>',
+        )
+        self.assertRegex(
+            html,
+            r'<a[^>]*href="\?page=2&amp;q=Producto"[^>]*>\s*Siguiente\s*</a>',
+        )
+
+        segunda = self.client.get(
+            reverse("pos"), {"q": "Producto", "page": 2}
+        )
+        html_segunda = segunda.content.decode()
+        self.assertEqual(len(self.ids(segunda)), 15)
+        self.assertRegex(
+            html_segunda,
+            r'<span[^>]*class="pagination-range"[^>]*>\s*31-45\s*</span>',
+        )
+
+    def test_buscar_ordena_primero_la_palabra_exacta(self):
+        self.crear_producto("Aceite de girasol 900 ml")
+        self.crear_producto("Placer 500 g")
+        self.crear_producto("Ace 750 ml")
+
+        response = self.client.get(reverse("pos"), {"q": "ace"})
+        contenido = response.content.decode()
+
+        self.assertLess(
+            contenido.index("Ace 750 ml"),
+            contenido.index("Aceite de girasol 900 ml"),
+        )
+        self.assertLess(
+            contenido.index("Ace 750 ml"),
+            contenido.index("Placer 500 g"),
+        )
+
+    def test_buscar_por_codigo_exacto_muestra_el_producto(self):
+        self.crear_producto("Yerba mate 1 kg", codigo="0123456789012")
+        self.crear_producto("Té negro 100 g", codigo="9000000000066")
+
+        response = self.client.get(
+            reverse("pos"), {"q": "0123456789012"}
+        )
+
+        self.assertContains(response, "Yerba mate 1 kg")
+        self.assertNotContains(response, "Té negro 100 g")
+
+    def test_buscar_codigo_inexistente_o_inactivo_sin_coincidencias(self):
+        self.crear_producto("Café en grano 500 g", codigo="9000000000067")
+        self.crear_producto(
+            "Café molido 250 g",
+            codigo="7791234567891",
+            activo=False,
+        )
+
+        for consulta in ("7791234567890", "7791234567891"):
+            with self.subTest(consulta=consulta):
+                response = self.client.get(
+                    reverse("pos"), {"q": consulta}
+                )
+                self.assertContains(response, "No hay coincidencias.")
+                self.assertNotContains(response, "Café molido 250 g")
+                self.assertNotContains(response, "Café en grano 500 g")
+
+    def test_buscar_digitos_busca_por_nombre_y_por_codigo(self):
+        self.crear_producto("Café 500 g", codigo="7790000000001")
+        self.crear_producto("Yerba mate 1 kg", codigo="500")
+
+        response = self.client.get(reverse("pos"), {"q": "500"})
+
+        self.assertContains(response, "Café 500 g")
+        self.assertContains(response, "Yerba mate 1 kg")
+
+    def test_busquedas_acumuladas_la_ultima_arriba_y_codigo_primero(self):
+        self.crear_producto("Yerba mate 1 kg", codigo="111")
+        self.crear_producto("Café en grano 500 g", codigo="222")
+        self.crear_producto("Té negro 100 g", codigo="9000000000083")
+
+        response = self.client.get(
+            reverse("pos"), {"q": ["111", "222", "negro"]}
+        )
+        contenido = response.content.decode()
+
+        self.assertLess(
+            contenido.index("Café en grano 500 g"),
+            contenido.index("Yerba mate 1 kg"),
+        )
+        self.assertLess(
+            contenido.index("Yerba mate 1 kg"),
+            contenido.index("Té negro 100 g"),
+        )
+
+    def test_producto_reencontrado_no_se_duplica_y_sube(self):
+        self.crear_producto("Cafetera italiana", codigo="9000000000080")
+        cafe = self.crear_producto(
+            "Café en grano 500 g", codigo="9000000000081"
+        )
+
+        response = self.client.get(
+            reverse("pos"), {"q": ["caf", "grano"]}
+        )
+        html = response.content.decode()
+
+        self.assertEqual(self.ids(response).count(str(cafe.pk)), 1)
+        self.assertLess(
+            html.index("Café en grano 500 g"),
+            html.index("Cafetera italiana"),
+        )
+
+    def test_escaneado_reencontrado_por_nombre_no_baja_ni_se_repite(self):
+        self.crear_producto("Yerba orgánica 500 g", codigo="9000000000084")
+        mate = self.crear_producto("Yerba mate 1 kg", codigo="111")
+
+        response = self.client.get(
+            reverse("pos"), {"q": ["111", "yerba"]}
+        )
+        html = response.content.decode()
+
+        self.assertEqual(self.ids(response).count(str(mate.pk)), 1)
+        self.assertLess(
+            html.index("Yerba mate 1 kg"),
+            html.index("Yerba orgánica 500 g"),
+        )
+
+    def test_con_acumulados_una_busqueda_sin_coincidencias_no_avisa(self):
+        self.crear_producto("Té negro 100 g")
+
+        for busquedas in (["desconocido", "negro"], ["negro", "desconocido"]):
+            with self.subTest(busquedas=busquedas):
+                response = self.client.get(reverse("pos"), {"q": busquedas})
+                self.assertContains(response, "Té negro 100 g")
+                self.assertNotContains(response, "No hay coincidencias.")
+
+    def test_categoria_activa_filtra_los_resultados_de_busqueda(self):
+        self.crear_producto("Café en grano", categoria=self.bebidas)
+        self.crear_producto("Café molido", categoria=self.almacen)
+
+        response = self.client.get(
+            reverse("pos"), {"q": "cafe", "cat": "almacen"}
+        )
+
+        self.assertContains(response, "Café molido")
+        self.assertNotContains(response, "Café en grano")
+
+    def test_paginacion_de_busqueda_conserva_q_y_categoria(self):
+        for numero in range(1, 32):
+            self.crear_producto(
+                f"Yerba {numero:02d}", categoria=self.almacen
+            )
+
+        response = self.client.get(
+            reverse("pos"), {"q": "yerba", "cat": "almacen"}
+        )
+        html = response.content.decode()
+
+        self.assertIn(
+            "?page=2&amp;q=yerba&amp;cat=almacen",
+            html,
+        )
+
+    def test_buscador_conserva_el_texto_buscado(self):
+        self.crear_producto("Café en grano 500 g")
+
+        response = self.client.get(reverse("pos"), {"q": "CAF"})
+
+        self.assertContains(response, 'value="CAF"')
+
+    def test_q_vacio_muestra_el_listado_por_defecto(self):
+        self.crear_producto("Café en grano 500 g")
+
+        response = self.client.get(reverse("pos"), {"q": ""})
+
+        self.assertContains(response, "Café en grano 500 g")
+        self.assertNotContains(response, "No hay coincidencias.")
+
+
 class PaginacionCatalogoTests(CajaBaseTests):
     def crear_productos(self, cantidad, desde=1, activo=True):
         productos = []

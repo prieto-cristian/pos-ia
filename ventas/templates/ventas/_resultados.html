@@ -1,0 +1,144 @@
+{% load formato %}
+<div class="product-grid" id="product-grid" style="--cols: 3"
+     {% if not productos %}hidden{% endif %}>
+    {% for producto in productos %}
+        <article class="product-card{% if producto.stock == 0 %} is-out{% endif %}"
+                 data-product-id="{{ producto.id }}"
+                 data-cat="{{ producto.categoria_slug }}"
+                 data-name="{{ producto.nombre }}"
+                 data-code="{{ producto.codigo }}"
+                 data-price="{{ producto.precio }}"
+                 data-stock="{{ producto.stock }}">
+            <div class="product-media{% if producto.imagen %} product-media--photo{% endif %}"
+                 data-cat="{{ producto.categoria_slug }}">
+                <span class="product-cat">{{ producto.categoria }}</span>
+                {% if producto.stock == 0 %}
+                    <span class="stock-chip stock-chip--out">
+                        Sin stock
+                    </span>
+                {% elif producto.stock <= producto.stock_minimo %}
+                    <span class="stock-chip stock-chip--low"
+                          title="Stock disponible: {{ producto.stock }} unidades">
+                        Quedan {{ producto.stock }}
+                    </span>
+                {% else %}
+                    <span class="stock-chip"
+                          title="Stock disponible: {{ producto.stock }} unidades">
+                        {{ producto.stock }} u.
+                    </span>
+                {% endif %}
+                {% if producto.imagen %}
+                    <img class="product-photo"
+                         src="{{ producto.imagen }}"
+                         alt="{{ producto.nombre }}">
+                {% else %}
+                    <svg class="product-icon" aria-hidden="true">
+                        <use href="#cat-{{ producto.categoria_slug }}"></use>
+                    </svg>
+                {% endif %}
+            </div>
+            <div class="product-body">
+                <h3 class="product-name" title="{{ producto.nombre }}">
+                    {{ producto.nombre }}
+                </h3>
+                <div class="product-price-row">
+                    <span class="product-price">{{ producto.precio|pesos }}</span>
+                    <button class="fav-btn{% if producto.favorito %} is-favorite{% endif %}"
+                            type="button"
+                            data-favorito="{{ producto.id }}"
+                            data-favorito-url="{% url 'alternar_favorito' producto.id %}"
+                            aria-pressed="{{ producto.favorito|yesno:'true,false' }}"
+                            aria-label="{% if producto.favorito %}Quitar {{ producto.nombre }} de favoritos{% else %}Marcar {{ producto.nombre }} como favorito{% endif %}">
+                        <svg class="icon icon--sm" aria-hidden="true"><use href="{% if producto.favorito %}#i-star-filled{% else %}#i-star{% endif %}"></use></svg>
+                    </button>
+                </div>
+                <button class="add-btn" type="button"
+                        data-add="{{ producto.id }}"
+                        aria-label="Agregar {{ producto.nombre }} al carrito">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+                    Agregar
+                </button>
+                <div class="stepper" data-stepper="{{ producto.id }}"
+                     hidden>
+                    <button class="step-btn" type="button"
+                            data-step="-1"
+                            data-id="{{ producto.id }}"
+                            aria-label="Quitar una unidad de {{ producto.nombre }}">
+                        <svg class="icon icon--xs" aria-hidden="true"><use href="#i-minus"></use></svg>
+                    </button>
+                    <span class="step-qty" data-qty="{{ producto.id }}"
+                          aria-live="polite">0</span>
+                    <button class="step-btn" type="button"
+                            data-step="1"
+                            data-id="{{ producto.id }}"
+                            aria-label="Agregar una unidad de {{ producto.nombre }}">
+                        <svg class="icon icon--xs" aria-hidden="true"><use href="#i-plus"></use></svg>
+                    </button>
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+</div>
+
+{% if not productos %}
+<div class="catalog-empty" id="catalog-empty">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+    {% if busquedas %}
+        <p class="empty-title" role="status">No hay coincidencias.</p>
+    {% else %}
+        <p class="empty-title">No encontramos productos</p>
+        <p class="empty-copy">
+            Probá con otro nombre o código, o cambiá de categoría.
+        </p>
+        <button class="btn btn--ghost btn--sm" type="button"
+                id="clear-filters">
+            Limpiar filtros
+        </button>
+    {% endif %}
+</div>
+{% elif not busquedas %}
+<div class="catalog-empty" id="catalog-empty" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+    <p class="empty-title">No encontramos productos</p>
+    <p class="empty-copy">
+        Probá con otro nombre o código, o cambiá de categoría.
+    </p>
+    <button class="btn btn--ghost btn--sm" type="button"
+            id="clear-filters">
+        Limpiar filtros
+    </button>
+</div>
+{% endif %}
+
+{% if is_paginated %}
+    <nav class="catalog-pagination"
+         aria-label="Páginas del catálogo">
+        <div class="pagination-controls">
+            {% if page_obj.has_previous %}
+                <a class="pagination-link"
+                   href="?page={{ page_obj.previous_page_number }}{% for termino in busquedas %}&amp;q={{ termino|urlencode }}{% endfor %}{% if categoria_activa != 'todos' %}&amp;cat={{ categoria_activa|urlencode }}{% endif %}">
+                    Anterior
+                </a>
+            {% else %}
+                <span class="pagination-link is-disabled"
+                      aria-disabled="true">
+                    Anterior
+                </span>
+            {% endif %}
+            <span class="pagination-range">
+                {{ page_obj.start_index }}-{{ page_obj.end_index }}
+            </span>
+            {% if page_obj.has_next %}
+                <a class="pagination-link"
+                   href="?page={{ page_obj.next_page_number }}{% for termino in busquedas %}&amp;q={{ termino|urlencode }}{% endfor %}{% if categoria_activa != 'todos' %}&amp;cat={{ categoria_activa|urlencode }}{% endif %}">
+                    Siguiente
+                </a>
+            {% else %}
+                <span class="pagination-link is-disabled"
+                      aria-disabled="true">
+                    Siguiente
+                </span>
+            {% endif %}
+        </div>
+    </nav>
+{% endif %}

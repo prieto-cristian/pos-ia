@@ -1,4 +1,5 @@
 import json
+import unicodedata
 from collections import Counter
 from decimal import Decimal
 
@@ -14,6 +15,68 @@ from django.views.generic import ListView
 from productos.models import Producto
 
 from .models import DetalleVenta, Venta
+
+
+PUNTUACION_PALABRA = ".,;:¡!¿?()"
+
+
+def _normalizar_texto(texto):
+    texto = unicodedata.normalize("NFD", str(texto or ""))
+    texto = "".join(
+        caracter
+        for caracter in texto
+        if not unicodedata.combining(caracter)
+    )
+    return texto.lower().strip()
+
+
+def _es_palabra_exacta(nombre, busqueda):
+    objetivo = _normalizar_texto(busqueda)
+    if not objetivo:
+        return False
+    return any(
+        _normalizar_texto(palabra.strip(PUNTUACION_PALABRA)) == objetivo
+        for palabra in str(nombre).split()
+    )
+
+
+def _buscar_productos(catalogo, busquedas):
+    # Las búsquedas confirmadas se acumulan en una sola lista:
+    # primero los encontrados por código exacto (el último arriba y un
+    # escaneado nunca baja) y después los de nombre (también el último
+    # arriba; dentro de cada búsqueda, la palabra exacta primero).
+    reencontrados = set()
+    por_codigo = []
+    for busqueda in reversed(busquedas):
+        for producto in catalogo:
+            if (
+                producto["codigo"]
+                and producto["codigo"] == busqueda
+                and producto["id"] not in reencontrados
+            ):
+                reencontrados.add(producto["id"])
+                por_codigo.append(producto)
+
+    por_nombre = []
+    for busqueda in reversed(busquedas):
+        objetivo = _normalizar_texto(busqueda)
+        if not objetivo:
+            continue
+        coincidencias = [
+            producto
+            for producto in catalogo
+            if objetivo in _normalizar_texto(producto["nombre"])
+        ]
+        coincidencias.sort(
+            key=lambda producto: not _es_palabra_exacta(
+                producto["nombre"], busqueda
+            )
+        )
+        for producto in coincidencias:
+            if producto["id"] not in reencontrados:
+                reencontrados.add(producto["id"])
+                por_nombre.append(producto)
+    return por_codigo + por_nombre
 
 
 def _total_de_ventas(ventas):
@@ -134,7 +197,36 @@ class PosView(ListView):
 
     def get_queryset(self):
         self.catalogo, self.categorias = _catalogo()
-        return self.catalogo
+        self.busquedas = [
+            busqueda.strip()
+            for busqueda in self.request.GET.getlist("q")
+            if busqueda.strip()
+        ]
+        slugs_categorias = {
+            categoria["slug"] for categoria in self.categorias
+        }
+        categoria_get = (
+            self.request.GET.get("cat") or "todos"
+        ).strip()
+        if (
+            self.busquedas
+            and categoria_get in slugs_categorias | {"todos"}
+        ):
+            self.categoria_activa = categoria_get
+        else:
+            self.categoria_activa = "todos"
+
+        if not self.busquedas:
+            return self.catalogo
+
+        fuente = self.catalogo
+        if self.categoria_activa != "todos":
+            fuente = [
+                producto
+                for producto in fuente
+                if producto["categoria_slug"] == self.categoria_activa
+            ]
+        return _buscar_productos(fuente, self.busquedas)
 
     def get_context_data(self, **kwargs):
         error = ""
@@ -148,6 +240,15 @@ class PosView(ListView):
         context.update(
             _contexto_pos(items, self.catalogo, self.categorias)
         )
+        context["busquedas"] = self.busquedas
+        context["busqueda"] = (
+            self.busquedas[0] if self.busquedas else ""
+        )
+        context["categoria_activa"] = self.categoria_activa
+        if context.get("is_paginated"):
+            context["cantidad_resultados"] = context["paginator"].count
+        else:
+            context["cantidad_resultados"] = len(context["productos"])
         if error:
             context["error"] = error
 
