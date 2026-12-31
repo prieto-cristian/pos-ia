@@ -1,5 +1,5 @@
 {% load formato %}
-<div class="product-grid" id="product-grid" style="--cols: 3"
+<div class="product-grid" id="product-grid"
      {% if not productos %}hidden{% endif %}>
     {% for producto in productos %}
         <article class="product-card{% if producto.stock == 0 %} is-out{% endif %}"
@@ -9,11 +9,25 @@
                  data-code="{{ producto.codigo }}"
                  data-price="{{ producto.precio }}"
                  data-stock="{{ producto.stock }}">
-            <div class="product-media{% if producto.imagen %} product-media--photo{% endif %}"
-                 data-cat="{{ producto.categoria_slug }}">
-                <span class="product-cat">{{ producto.categoria }}</span>
+            {% if producto.imagen %}
+                <img class="product-thumb"
+                     src="{{ producto.imagen }}"
+                     alt=""
+                     width="64" height="64"
+                     loading="lazy" decoding="async">
+            {% else %}
+                <span class="product-thumb monograma" aria-hidden="true">
+                    {{ producto.nombre|slice:":1"|upper }}
+                </span>
+            {% endif %}
+            <h3 class="product-name" title="{{ producto.nombre }}">
+                {{ producto.nombre }}
+            </h3>
+            <div class="product-meta">
+                <span class="meta-categoria">{{ producto.categoria }}</span>
                 {% if producto.stock == 0 %}
-                    <span class="stock-chip stock-chip--out">
+                    <span class="stock-chip stock-chip--out"
+                          title="Stock disponible: {{ producto.stock }} unidades">
                         Sin stock
                     </span>
                 {% elif producto.stock <= producto.stock_minimo %}
@@ -22,36 +36,22 @@
                         Quedan {{ producto.stock }}
                     </span>
                 {% else %}
-                    <span class="stock-chip"
+                    <span class="meta-stock"
                           title="Stock disponible: {{ producto.stock }} unidades">
                         {{ producto.stock }} u.
                     </span>
                 {% endif %}
-                {% if producto.imagen %}
-                    <img class="product-photo"
-                         src="{{ producto.imagen }}"
-                         alt="{{ producto.nombre }}">
-                {% else %}
-                    <svg class="product-icon" aria-hidden="true">
-                        <use href="#cat-{{ producto.categoria_slug }}"></use>
-                    </svg>
-                {% endif %}
             </div>
-            <div class="product-body">
-                <h3 class="product-name" title="{{ producto.nombre }}">
-                    {{ producto.nombre }}
-                </h3>
-                <div class="product-price-row">
-                    <span class="product-price">{{ producto.precio|pesos }}</span>
-                    <button class="fav-btn{% if producto.favorito %} is-favorite{% endif %}"
-                            type="button"
-                            data-favorito="{{ producto.id }}"
-                            data-favorito-url="{% url 'alternar_favorito' producto.id %}"
-                            aria-pressed="{{ producto.favorito|yesno:'true,false' }}"
-                            aria-label="{% if producto.favorito %}Quitar {{ producto.nombre }} de favoritos{% else %}Marcar {{ producto.nombre }} como favorito{% endif %}">
-                        <svg class="icon icon--sm" aria-hidden="true"><use href="{% if producto.favorito %}#i-star-filled{% else %}#i-star{% endif %}"></use></svg>
-                    </button>
-                </div>
+            <p class="product-price">{{ producto.precio|pesos }}</p>
+            <button class="fav-btn{% if producto.favorito %} is-favorite{% endif %}"
+                    type="button"
+                    data-favorito="{{ producto.id }}"
+                    data-favorito-url="{% url 'alternar_favorito' producto.id %}"
+                    aria-pressed="{{ producto.favorito|yesno:'true,false' }}"
+                    aria-label="{% if producto.favorito %}Quitar {{ producto.nombre }} de favoritos{% else %}Marcar {{ producto.nombre }} como favorito{% endif %}">
+                <svg class="icon" aria-hidden="true"><use href="{% if producto.favorito %}#i-star-filled{% else %}#i-star{% endif %}"></use></svg>
+            </button>
+            <div class="product-actions">
                 <button class="add-btn" type="button"
                         data-add="{{ producto.id }}"
                         aria-label="Agregar {{ producto.nombre }} al carrito">
@@ -90,7 +90,7 @@
         <p class="empty-copy">
             Probá con otro nombre o código, o cambiá de categoría.
         </p>
-        <button class="btn btn--ghost btn--sm" type="button"
+        <button class="btn btn--ghost" type="button"
                 id="clear-filters">
             Limpiar filtros
         </button>
@@ -103,7 +103,7 @@
     <p class="empty-copy">
         Probá con otro nombre o código, o cambiá de categoría.
     </p>
-    <button class="btn btn--ghost btn--sm" type="button"
+    <button class="btn btn--ghost" type="button"
             id="clear-filters">
         Limpiar filtros
     </button>

@@ -1,356 +1,406 @@
 ---
-name: PosIA
-description: "Punto de venta de almacén: un tablero limpio y luminoso donde el catálogo, el carrito y el cobro no compiten con el próximo escaneo."
+name: "PosIA"
+description: "Sistema visual claro y de bajo ruido para el punto de venta y asistente de PosIA: fondo gris cálido, superficies blancas, bordes finos, acento violeta y tipografía del sistema."
 colors:
-  canvas: "#e9eef4"
+  primary: "#714b67"
+  primary-hover: "#604058"
+  primary-active: "#5a3c52"
+  primary-soft: "#f3edf1"
+  primary-border: "#e0cfd9"
+  primary-ring: "rgb(113 75 103 / 22%)"
+  on-primary: "#ffffff"
+  bg: "#f6f5f4"
   surface: "#ffffff"
-  surface-2: "#f5f7fa"
-  surface-3: "#eef2f6"
-  ink: "#161a1f"
-  ink-2: "#556173"
-  ink-3: "#667386"
-  ink-4: "#93a0b1"
-  line: "#e3e8ee"
-  line-strong: "#d3dae3"
-  red: "#d92d2d"
-  red-hover: "#bd2323"
-  red-soft: "#fdecec"
-  red-ink: "#b32626"
-  green: "#0b7a56"
-  green-hover: "#086346"
-  green-soft: "#e8f6f0"
-  green-ink: "#076a4a"
-  amber: "#8a5200"
-  amber-soft: "#fff4dc"
-  cat-almacen-bg: "#fbf1dd"
-  cat-almacen-ink: "#8a5a00"
-  cat-bebidas-bg: "#eaf0fe"
-  cat-bebidas-ink: "#1d4ed8"
-  cat-congelados-bg: "#e5f5f9"
-  cat-congelados-ink: "#0e6e8a"
-  cat-fiambreria-bg: "#fbecef"
-  cat-fiambreria-ink: "#9d2f4b"
-  cat-golosinas-bg: "#fcecf5"
-  cat-golosinas-ink: "#a3206b"
-  cat-limpieza-bg: "#e6f5f1"
-  cat-limpieza-ink: "#0b6b5e"
-  cat-lacteos-bg: "#edeffc"
-  cat-lacteos-ink: "#3b4cb8"
-  cat-panaderia-bg: "#f8eee5"
-  cat-panaderia-ink: "#8a4b1f"
-  cat-perfumeria-bg: "#f1ecfe"
-  cat-perfumeria-ink: "#6d28d9"
-  cat-otros-bg: "#eef2f6"
-  cat-otros-ink: "#4a5568"
+  surface-muted: "#f8f9fa"
+  surface-active: "#f1f3f5"
+  text: "#212529"
+  text-soft: "#495057"
+  text-muted: "#6c757d"
+  border: "#dee2e6"
+  border-strong: "#ced4da"
+  border-hover: "#adb5bd"
+  focus-border: "#b8a5b3"
+  danger: "#dc3545"
+  danger-text: "#b02a37"
+  danger-bg: "#f8d7da"
+  danger-border: "#f1aeb5"
+  warning-bg: "#fff3cd"
+  warning-border: "#ffecb5"
+  warning-text: "#664d03"
+  star: "#f0ad4e"
+  star-strong: "#d39e00"
 typography:
   display:
-    fontFamily: "Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "36px"
-    fontWeight: 750
-    lineHeight: 1.1
-    letterSpacing: "-0.04em"
-  headline:
-    fontFamily: "Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "28px"
-    fontWeight: 750
-    lineHeight: 1.12
-    letterSpacing: "-0.03em"
-  title:
-    fontFamily: "Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "16px"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.015em"
-  body:
-    fontFamily: "Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: 1.45
-    letterSpacing: "0em"
-  label:
-    fontFamily: "Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "11px"
-    fontWeight: 700
-    lineHeight: 1.45
-    letterSpacing: "0.1em"
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  total-lg:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
   total:
-    fontFamily: "Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "27px"
-    fontWeight: 750
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
     lineHeight: 1
-    letterSpacing: "-0.035em"
-    fontFeature: "tnum"
+    letterSpacing: "-0.02em"
+  price:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "2.4375rem"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
+  card-title:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "1.6875rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  title:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  body:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  button:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+    lineHeight: 1.2
+  ui:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+    lineHeight: 1.4
+  badge:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1.4
+  input:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  caption:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  micro:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    lineHeight: 1.4
 rounded:
-  xl: "24px"
-  lg: "16px"
-  card: "14px"
-  field: "10px"
-  sm: "9px"
-  control: "8px"
-  chip: "5px"
+  sm: "4px"
+  md: "6px"
+spacing:
+  xs: "4px"
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  xl: "16px"
+  2xl: "24px"
+  3xl: "32px"
 components:
-  button-add:
-    backgroundColor: "{colors.red}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.control}"
-    height: "40px"
-    padding: "0 14px"
-  button-add-hover:
-    backgroundColor: "{colors.red-hover}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.control}"
-    height: "40px"
-    padding: "0 14px"
-  button-pay:
-    backgroundColor: "{colors.green}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.field}"
-    height: "48px"
-    padding: "0 16px"
   button-primary:
-    backgroundColor: "{colors.red}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.sm}"
-    height: "38px"
-    padding: "0 14px"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "34px"
   button-primary-hover:
-    backgroundColor: "{colors.red-hover}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.sm}"
-    height: "38px"
-    padding: "0 14px"
+    backgroundColor: "{colors.primary-hover}"
+    textColor: "{colors.on-primary}"
+  button-primary-active:
+    backgroundColor: "{colors.primary-active}"
+    textColor: "{colors.on-primary}"
   button-ghost:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.sm}"
+    textColor: "{colors.text}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: "0 10px"
+    height: "34px"
+  button-ghost-hover:
+    backgroundColor: "{colors.surface-muted}"
+    textColor: "{colors.text}"
+  button-pay:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
     height: "38px"
-    padding: "0 14px"
+  header-bar:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    height: "56px"
   search-field:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.field}"
-    height: "42px"
+    textColor: "{colors.text}"
+    typography: "{typography.input}"
+    rounded: "{rounded.md}"
+    padding: "4px 8px 4px 10px"
+    height: "38px"
   category-tab:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.control}"
-    height: "40px"
+    textColor: "{colors.text-soft}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
     padding: "0 10px"
+    height: "34px"
   category-tab-active:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.control}"
-    height: "40px"
+    backgroundColor: "{colors.primary-soft}"
+    textColor: "{colors.primary-hover}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
     padding: "0 10px"
-  nav-item-active:
-    backgroundColor: "{colors.red-soft}"
-    textColor: "{colors.red-ink}"
+    height: "34px"
+  search-badge:
+    backgroundColor: "{colors.primary-soft}"
+    textColor: "{colors.primary-hover}"
+    typography: "{typography.badge}"
     rounded: "{rounded.sm}"
-    height: "40px"
-    padding: "0 10px"
-  ticket-card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.card}"
-    padding: "13px"
+    padding: "2px 8px"
+  search-badge-counter:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
   product-card:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.card}"
-  status-chip:
-    backgroundColor: "{colors.green-soft}"
-    textColor: "{colors.green-ink}"
-    rounded: "{rounded.chip}"
-    padding: "3px 7px"
+    textColor: "{colors.text}"
+    rounded: "{rounded.md}"
+    padding: "14px"
+  cart-panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.md}"
+  toast:
+    backgroundColor: "{colors.primary-soft}"
+    textColor: "{colors.primary-hover}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    padding: "10px 14px"
+  notice-error:
+    backgroundColor: "{colors.danger-bg}"
+    textColor: "{colors.danger-text}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    padding: "10px 14px"
+  stock-chip-out:
+    backgroundColor: "{colors.danger-bg}"
+    textColor: "{colors.danger-text}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.sm}"
+    padding: "1px 6px"
+  stock-chip-low:
+    backgroundColor: "{colors.warning-bg}"
+    textColor: "{colors.warning-text}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.sm}"
+    padding: "1px 6px"
+  empty-state:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text-muted}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "32px 24px"
 ---
 
 # Design System: PosIA
 
 ## Overview
 
-**Creative North Star: "El mostrador iluminado" ("The Lit Counter")**
+**Creative North Star: "El escritorio liviano"**
 
-PosIA is a lit work board at a neighborhood counter: a cool paper field holds one white application frame, a calm white sidebar, a fluid catalog in the center, and a cart rail that tops out at 400px while owning the checkout. The composition is pinned by the client's reference image, but the content is the real almacén. Nothing decorative competes with the next scan: no food photography, no invented customer or table, no promo chrome. The only saturated color on a normal screen is the red used to add or to ask, plus the green that appears when money is taken.
+PosIA adopta el sistema de Venta Simple como un back office claro y de bajo ruido: la página plana sobre `#f6f5f4`, las superficies blancas limpias, bordes finos de 1px (y 1.5px más oscuro en tarjetas e inputs) y un único acento violeta `#714b67` reservado a acciones, selección y enlaces. La caja se lee de un vistazo: el catálogo en tarjetas blancas con el precio de venta como actor principal, el buscador compacto y el carrito como panel de cobro lateral. El asistente y el chat comparten exactamente el mismo idioma visual, sin un segundo mundo.
 
-The material is exact and quiet. One self-hosted variable family, Figtree, does all the talking; money is always tabular, so totals never jitter as quantities change. Cards and panels are border-only white, the single 24px frame carries the only structural shadow, and color appears as low-tint category fields behind authored line pictograms. The result reads as a clean instrument rather than a restaurant dashboard.
+El material es exacto y plano. Una sola pila sans del sistema hace toda la conversación, con 14px base, pesos 400–600 y el precio de venta en 700. El dinero usa números tabulares. No hay sombras decorativas, degradados, vidrio, blur, mayúsculas con tracking ni transformaciones en hover: la única sombra del sistema es el halo suave de foco. Cada producto muestra su imagen real opcional o un monograma violeta, sin fondos de color por rubro. El éxito y la confirmación usan la familia violeta suave (`primary-soft`, `primary-border`, `primary-hover`), nunca un color de éxito ajeno al acento; el rojo queda para errores y acciones destructivas, y el ámbar para la estrella de favorito.
 
 **Key Characteristics:**
-- 20px of cool-paper air around a 24px-radius frame; 232px white sidebar, fluid center, cart rail capped at 400px.
-- Action Red adds and asks; Pay Green takes money; Stock Amber warns; none of them trade jobs.
-- Every price, count and total uses tabular numerals; headings track tight (-0.02 to -0.04em).
-- Content is border-only: 1px hairlines, 14px cards, 16px panels; depth lives at the frame.
-- Category fiches are flat tinted fields with dark category ink and 1.5px authored pictograms; UI icons are 1.75px.
-- Primary controls are 40px; dense cart steppers are 32px inside a 40px stepper; the absolute floor is 24px.
-- No raster assets ship. The mark, the empty-cart art and all category pictograms are authored SVG.
+- Fondo gris cálido `#f6f5f4` con superficies blancas, barra superior blanca de 56px y contenedor `min(1440px, calc(100% - 48px))`.
+- Un único acento violeta `#714b67` para botones primarios, enlaces y selección; rojo solo para errores y acciones destructivas; ámbar para favoritos.
+- Tipografía del sistema en 14px base, pesos 400–600 salvo el precio de venta en 700; etiquetas en caja normal.
+- Bordes de 1px (`#dee2e6` / `#ced4da`) y 1.5px `#adb5bd` en tarjetas e inputs; radios de 4px y 6px; cero sombras decorativas.
+- Catálogo en tarjetas blancas de 3 → 2 → 1 columnas por container query, miniatura de 64px con imagen o monograma violeta, nombre de 27px y precio de 39px/700 tabular.
+- Panel de carrito blanco de borde 1px y radio 6px, con total tabular grande y CTA «Cobrar» violeta; en móvil se apila con barra fija de resumen.
+- Foco de inputs con borde `#b8a5b3` y halo violeta único; outline violeta de 2px en el resto de los controles.
 
 ## Colors
 
-A cool-paper and white room with near-black ink, two saturated working colors and one warning amber; the only other color comes from ten paired category fields.
+Paleta neutra de oficina con un acento violeta sobrio y estados semánticos estándar.
 
 ### Primary
-- **Action Red** (#d92d2d): the add buttons on product cards, the assistant's Consultar button, the chat Enviar button, the active navigation wash and ink, and the text caret. Its state family is **Pressed Red** (#bd2323), **Red Wash** (#fdecec) and **Red Ink** (#b32626). The red was tuned darker than the reference so white text on it clears AA; it is an action color, never a page fill.
 
-### Secondary
-- **Pay Green** (#0b7a56): the Cobrar CTA, the success mark and the Cobrada chip. Its family is **Pressed Green** (#086346), **Green Wash** (#e8f6f0) and **Green Ink** (#076a4a). Green is reserved for money received and states that confirm readiness.
-
-### Tertiary
-- **Stock Amber** (#8a5200): the low-stock chip on **Amber Wash** (#fff4dc). It is the only warning color; it never becomes an action or a category tint.
+- **Violeta PosIA** (`#714b67`): botones primarios, enlaces, sello de marca, selección de texto, foco y contadores de búsqueda.
+- **Violeta Hover** (`#604058`): hover de botones primarios, enlaces y texto sobre violeta suave.
+- **Violeta Active** (`#5a3c52`): estado presionado y acciones de contraste dentro de mensajes.
+- **Violeta Suave** (`#f3edf1`) y **Borde Violeta** (`#e0cfd9`): fondo y borde de badges de búsqueda, mensajes, estados de éxito («Cobrada»), respuestas del asistente y foco.
+- **Halo Violeta** (`rgb(113 75 103 / 22%)`): halo de foco único en campos de búsqueda, áreas de texto y composer.
 
 ### Neutral
-- **Cool Paper** (#e9eef4): the canvas outside the frame. The frame floats on it with 20px of air.
-- **White Counter** (#ffffff): frame, sidebar, cards, panels, fields and the cart rail.
-- **Haze** (#f5f7fa) and **Quiet Wash** (#eef2f6): quiet fills for chips, count pills, the segmented track, thumbnails, disabled controls and AI message bodies.
-- **Ink** (#161a1f): primary text, the filled active category tab, the mobile cart bar, the user chat bubble, and the focus outline.
-- **Slate** (#556173), **Muted Slate** (#667386), **Faint Slate** (#93a0b1): secondary text at three strengths, down to disabled labels and decorative icon marks.
-- **Hairline** (#e3e8ee) and **Strong Hairline** (#d3dae3): the 1px structure of the whole product. Hairline divides; Strong Hairline wraps fields, steppers and the frame.
 
-### Category Fields
-Each category is one flat background plus one dark ink, used only behind its pictogram or cart thumbnail:
-- **Almacén** (#fbf1dd / #8a5a00), **Bebidas** (#eaf0fe / #1d4ed8), **Congelados** (#e5f5f9 / #0e6e8a), **Fiambrería** (#fbecef / #9d2f4b), **Golosinas** (#fcecf5 / #a3206b), **Limpieza** (#e6f5f1 / #0b6b5e), **Lácteos** (#edeffc / #3b4cb8), **Panadería** (#f8eee5 / #8a4b1f), **Perfumería** (#f1ecfe / #6d28d9), and **Sin categoría / Otros** (#eef2f6 / #4a5568).
+- **Fondo Oficina** (`#f6f5f4`): fondo general de todas las páginas y `theme-color`.
+- **Superficie** (`#ffffff`): barra superior, tarjetas del catálogo, paneles, carrito, hojas y campos.
+- **Superficie Suave** (`#f8f9fa`) y **Superficie Activa** (`#f1f3f5`): fondos de apoyo, chips, miniaturas y estados.
+- **Tinta** (`#212529`): texto principal, títulos, precios y totales.
+- **Tinta Suave** (`#495057`): etiquetas, texto secundario, contadores y metadatos sobre fondos claros.
+- **Tinta Apagada** (`#6c757d`): ayudas, placeholders, metadatos y texto deshabilitado.
+- **Bordes** (`#dee2e6`), **Borde Fuerte** (`#ced4da`) y **Borde Hover** (`#adb5bd`): separadores, controles y contornos de tarjetas e inputs.
+- **Borde Foco** (`#b8a5b3`): borde del campo cuando recibe foco.
+
+### Semantic
+
+- **Rojo de Error** (`#dc3545`): token raíz de error y acciones destructivas; la interfaz aplica sus pasos oscuro, claro y de borde en alertas, chip «Sin stock» y acciones destructivas.
+- **Error Texto** (`#b02a37`), **Error Fondo** (`#f8d7da`), **Error Borde** (`#f1aeb5`): texto, fondo y borde de validación, alertas de error, chip «Sin stock» y hover de acciones destructivas.
+- **Advertencia Fondo** (`#fff3cd`), **Advertencia Borde** (`#ffecb5`), **Advertencia Texto** (`#664d03`): chip de stock bajo («Quedan N»), avisos y el aviso de JavaScript desactivado.
+- **Estrella** (`#f0ad4e`) y **Estrella Fuerte** (`#d39e00`): favorito activo en la tarjeta del catálogo.
 
 ### Named Rules
-**The Red Adds, Green Pays Rule.** Red is the color of adding a product or asking a question; green is the color of taking money. Red never fills the Cobrar button, green never fills Agregar, and amber never becomes either.
 
-**The Tint Is a Field Rule.** A category color exists only as a flat field behind a category pictogram or thumbnail, paired with its dark ink. It never fills a card body, a panel, a header, or the page.
+**The Single Focus Ring Rule.** Los campos de búsqueda, áreas de texto y composer nunca muestran dos contornos: se elimina el `outline` y el foco es un único halo suave de 3px (`box-shadow: 0 0 0 3px`) junto al borde `#b8a5b3`. Audit test: ningún campo controlado combina `outline` visible con halo o borde coloreado en foco.
+
+**The Red-for-Errors Rule.** El rojo de error (`#dc3545` y sus pasos `danger-text`, `danger-bg`, `danger-border`) solo aparece en validación, errores, acciones destructivas y el estado «Sin stock». Nunca se usa para precios, «Agregar», «Cobrar», etiquetas ni decoración; ningún otro color asume el rol de éxito o cobro.
+
+**The Violet Confirms Rule.** Las confirmaciones y mensajes de éxito (por ejemplo «Cobrada», el recibo, los toasts y los badges de búsqueda) usan `primary-soft` de fondo, `primary-border` de borde y `primary-hover` de texto, o el acento violeta pleno cuando corresponde a una acción primaria.
 
 ## Typography
 
-**Display Font:** Figtree variable (with ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif)
-**Body Font:** Figtree variable (same stack; one family carries the entire product)
-**Label/Mono Font:** none; labels are Figtree in uppercase, money uses tabular figures rather than a mono face.
+**Display Font:** pila sans del sistema (`system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif`)
+**Body Font:** la misma pila sans del sistema
+**Label/Mono Font:** ninguna; las etiquetas usan la misma sans en caja normal y las cifras usan figuras tabulares.
 
-**Character:** A geometric-humanist sans with open counters and a broad weight range (300–900, used from 400 to 800). It is compact enough for a dense counter and calm enough that the money can be the loudest element. There is no display face and no second family.
+**Character:** Una sola voz neutra y legible de sistema operativo, sin fuentes descargadas ni display decorativa. La jerarquía la marcan tamaño, peso y espacio: el precio de venta es el único elemento en peso 700 y el número más grande del catálogo; el resto se mantiene entre 400 y 600.
 
 ### Hierarchy
-- **Display** (750, 36px/1.1, -0.04em): the completed-sale total only. It is the largest type in the product and the payoff of the checkout.
-- **Headline** (750, 26–28px/1.1–1.12, -0.03em): page titles — Caja, Asistente comercial, Chat. The POS title steps down to 24px at 1080 and 23px at 620; mobile page titles reach 24px.
-- **Title** (700, 16px/1.2, -0.015em): section titles such as Tickets recientes and Catálogo, the 15px cart title and 13px panel titles. Product and store names use 13px/600.
-- **Body** (400–600, 14px/1.45): the base. Dense operational copy drops to 12.5–13.5px (product names 13/600, cart names 12/650, chat messages 12.5/1.6); long answer prose stays at 14px/1.65 with a 72ch cap.
-- **Label** (700, 11px, 0.1em, uppercase): sidebar group labels and the PUNTO DE VENTA brand sub-line.
-- **Total** (750, 12–27px, -0.01 to -0.035em, tabular): line total 12px, product and ticket totals 17px, cart total 27px; the receipt's 36px total is the Display role. All figures are `tabular-nums`.
+
+- **Display** (600, 1.125rem/18px, line-height 1.3): títulos de página (Caja, Asistente comercial, Chat), nombre de marca, título del carrito, título del recibo y título del chat vacío.
+- **Price** (700, 2.4375rem/39px, line-height 1.05, tracking -0.02em, tabular): precio de venta en las tarjetas del catálogo; único uso de peso 700.
+- **Receipt Total** (600, 2.25rem/36px, line-height 1.05, tracking -0.02em, tabular): total del recibo de venta cobrada; baja a 32px bajo 620px.
+- **Cart Total** (600, 2rem/32px, line-height 1, tracking -0.02em, tabular): total del carrito.
+- **Card Title** (600, 1.6875rem/27px, line-height 1.2): nombre de producto en las tarjetas del catálogo.
+- **Title** (600, 0.9375rem/15px, line-height 1.25): títulos de estados vacíos, títulos de paneles y encabezado de respuesta.
+- **Body** (400, 0.875rem/14px, line-height 1.5; 1.65 en respuestas y 1.6 en chat): texto base, prosa del asistente y mensajes de IA.
+- **Label** (600, 0.8125rem/13px, line-height 1.4): etiquetas de formulario, títulos de respuesta y etiquetas de línea.
+- **Button** (500, 0.8125rem/13px, line-height 1.2): botones y acciones.
+- **UI** (500, 0.8125rem/13px, line-height 1.4): enlaces de cabecera, botones de texto, acciones destructivas y toasts.
+- **Badge** (500, 0.75rem/12px, line-height 1.4): chips de stock, badges de búsqueda, badges de respuesta y chip «Cobrada».
+- **Input** (400, 1rem/16px, line-height 1.5): texto dentro de inputs, buscador, textarea del asistente y composer del chat; nunca baja de 16px.
+- **Caption** (400, 0.75rem/12px, line-height 1.4): metadatos, ayudas, pistas, notas y texto de apoyo.
+- **Micro** (500, 0.6875rem/11px, line-height 1.4): contadores de categoría y chips compactos; el rol de sesión usa el mismo tamaño en peso 400.
 
 ### Named Rules
-**The Tabular Money Rule.** Every price, subtotal, total, quantity and count uses tabular numerals. Proportional figures are a bug anywhere money or stock can change.
 
-**The Versalitas Belong to the Sidebar Rule.** Uppercase 11px with 0.1em tracking is the sidebar's group voice and micro-label voice. It never becomes a page-level kicker above a heading.
+**The System Sans Rule.** Una única pila sans del sistema; no se descarga ninguna fuente, no se usan mayúsculas con tracking decorativo y ningún texto supera el peso 600, salvo el precio de venta de las tarjetas en 700. Las únicas mayúsculas son los monogramas de una letra.
 
-**The 11px Floor Rule.** Functional copy never sets below 11px. The only smaller type is the glyph inside a keycap (`kbd`, 9–10px), which is a symbol, not a sentence.
+**The Tabular Money Rule.** Todo precio, subtotal, total, cantidad, contador y rango de paginación usa `font-variant-numeric: tabular-nums`; las figuras proporcionales son un bug donde el dinero o las cantidades cambian.
+
+**The Price Is the Loudest Rule.** El precio de venta de la tarjeta es el único elemento en 39px/700; los totales del carrito y del recibo son grandes pero en peso 600, y el resto de la interfaz se mantiene por debajo.
 
 ## Layout
 
-The application is a framed desktop workspace: at least 20px of canvas air on every side, a white frame at up to 1680px wide and `100dvh - 40px` tall, a 232px sidebar, a fluid content column, and a cart rail clamped between 320px and 400px (`clamp(320px, 30vw, 400px)`). The frame has a 1px Strong Hairline border and a 24px radius; inside, the sidebar is separated by a 1px Hairline, and the center column scrolls independently.
-
-The POS center uses 22px top, 24px side and 34px bottom padding. Recent tickets are a three-column grid with 12px gaps; the catalog is a 12px-gap grid with a user-switchable 2, 3 or 4 columns (3 by default, persisted in local storage). The cart rail is a fixed three-part stack: header with count and context pills, a flexible line list that scrolls on its own, and a pinned checkout block holding the total and the pay CTA.
-
-The assistant is a 330px suggestion column plus a fluid working column inside a 1180px page; the chat is a 980px column with a single 18px-radius conversation shell that fills the available height. Both use the same frame and sidebar, with 24–30px page padding.
-
-The working rhythm is 4, 6, 8, 10, 12, 14, 18, 20, 22, 24, 28 and 34px: 6–8px inside compact controls, 10–14px inside cards and between rows, 20–24px between sections, and 34px at the bottom of the scrolling catalog.
-
-Responsive behavior:
-- **≤1199px:** sidebar narrows to 208px, tickets become a horizontally scroll-snapping strip, the product grid drops to two columns, and the column-density control is hidden.
-- **≤1080px:** center and cart paddings tighten to 16–22px; the POS title drops to 24px.
-- **≤980px:** the frame becomes edge-to-edge with no radius or shadow; a 52px sticky white topbar appears with a menu button, the PosIA mark and the current context (Caja 1, Asistente or Chat). The sidebar becomes an off-canvas 286px drawer over a scrim. The cart stacks under the catalog, and a fixed dark cart bar (56px minimum, 12px inset) shows count, total and "Ver carrito". The bar hides when the cart rail is at least 15% in view or while the sale receipt is shown. The desktop rail itself is unchanged in composition.
-- **≤620px:** two catalog columns at 9px gap, a 82vw ticket card, full-width search, 14–16px page padding, and the 23px POS title.
+- **Contenedor:** `min(1440px, calc(100% - 48px))` centrado; en ≤720px pasa a `calc(100% - 32px)`.
+- **Barra superior:** 56px de alto en escritorio, blanca, borde inferior de 1px; sello violeta de 30px con radio 4px, wordmark «PosIA» 600 en 1.125rem, etiqueta de contexto separada por hairline, navegación de operación (Caja, Asistente, Chat), gestión (Productos, Ventas, Compras, Administración) y sesión. Los enlaces miden 34px (48px en puntero grueso). En ≤720px la barra se apila en una fila de marca y dos filas de enlaces (operación + sesión, gestión), sin drawer ni menú oculto; el wordmark baja a 1rem y se ocultan la etiqueta de contexto y el rol de sesión.
+- **Caja:** grilla `minmax(0, 1fr) clamp(300px, 26vw, 360px)` con gap de 16px y padding vertical 16px/32px; entre 981px y 1199px el carrito se fija en 320px. El panel de carrito es sticky a 16px, mide `calc(100dvh - 88px)` con mínimo 420px, y sus líneas son la única región que hace scroll: encabezado, total y CTA quedan siempre visibles. En ≤980px la caja se apila en columna con 84px de padding inferior, el panel de carrito deja de ser sticky y una barra fija inferior muestra cantidad, total y «Ver carrito» mientras el carrito no está en pantalla.
+- **Catálogo:** título de sección con contador; buscador con etiqueta de 12px; riel de categorías que envuelve; resultados en un contenedor de consulta (`container-type: inline-size`). La grilla tiene 3 columnas con gap de 12px, baja a 2 columnas bajo 56rem de ancho de contenedor y a 1 columna bajo 36rem. Cada tarjeta mide al menos 132px de alto, padding 14px, borde 1.5px y radio 6px; miniatura de 64px a la izquierda y contenido a la derecha.
+- **Asistente:** grilla de 330px para «Consultas rápidas» más una columna fluida para el composer y la respuesta, con gap de 16px. En ≤980px se apila con el composer y la respuesta primero y las consultas rápidas después.
+- **Chat:** ancho máximo de conversación de 980px dentro del contenedor; la página ocupa `100dvh` sin scroll exterior en escritorio y el hilo es la única región con scroll, con el composer fijo al pie. En móvil la barra superior variable deja el resto del alto al chat.
+- **Ritmo de espaciado:** 4, 6, 8, 12, 16, 24 y 32px para la estructura; los componentes usan rellenos compactos de 2, 10, 14 y 18px además de los pasos anteriores.
 
 ### Named Rules
-**The Frame-in-Air Rule.** Above 980px the product lives inside a 24px-radius white frame with at least 20px of cool paper visible on every side. It never runs edge-to-edge on desktop.
 
-**The Money Stays in Reach Rule.** The cart header, total and pay CTA are never scrolled away by cart lines; only the line list flexes. On compact screens the bottom cart bar stands in until the rail itself is visible.
+**The Money Stays in Reach Rule.** En escritorio el encabezado del carrito, el total y el botón «Cobrar» nunca se van con el scroll de las líneas; en móvil la barra fija reemplaza esa función hasta que el panel es visible. Al cobrar o ante un error, si la pantalla es compacta, la vista lleva el foco al panel de carrito.
 
 ## Elevation & Depth
 
-The system is flat by default and border-led. Content surfaces — tickets, product cards, panels, the sidebar, the cart rail — are flat white with a 1px Hairline and no shadow at rest. Depth is conveyed by the frame first, by a faint hover lift second, and by transient overlays third. There are no gradients, no glass and no backdrop blur.
+Sistema completamente plano. Las superficies se separan con bordes de 1px/1.5px y pasos tonales; no hay sombras decorativas, degradados, vidrio, blur ni `transform` en hover. La única sombra del sistema es el halo de foco sin desplazamiento (`box-shadow: 0 0 0 3px`), que comunica estado activo y no profundidad.
 
 ### Shadow Vocabulary
-- **Frame** (`box-shadow: 0 24px 60px -28px rgba(22, 26, 31, 0.25), 0 2px 8px rgba(22, 26, 31, 0.05)`): the single structural shadow, on the application frame only.
-- **Popover** (`box-shadow: 0 12px 32px -12px rgba(22, 26, 31, 0.22)`): off-canvas sidebar, toast, and the compact cart bar.
-- **Card hover** (`box-shadow: 0 10px 22px -18px rgba(22, 26, 31, 0.32)` for tickets; `0 12px 24px -20px rgba(22, 26, 31, 0.30)` for products): a suggestion of lift paired with a border shift and `translateY(-1px)`.
-- **Active segment** (`box-shadow: 0 1px 2px rgba(22, 26, 31, 0.10)`): the white thumb inside the density segmented control.
-- **Success glow** (`box-shadow: 0 8px 20px -10px rgba(11, 122, 86, 0.60)`): the 52px circular success mark, the one celebratory lift in the product.
-- **Focus halo** (`box-shadow: 0 0 0 3px rgba(22, 26, 31, 0.06)` with a 1px Ink border): fields and search on focus; the global `:focus-visible` outline is 2px Ink with 2px offset.
+
+- **Focus Halo** (`box-shadow: 0 0 0 3px rgb(113 75 103 / 22%)`): campo de búsqueda, área de texto o composer enfocado, acompañado de borde `#b8a5b3`.
 
 ### Named Rules
-**The Frame Owns the Shadow Rule.** Structural depth belongs to the 24px application frame. Cards do not carry resting shadows; they earn a thin hover suggestion or a transient overlay, never both at rest.
 
-**The Border Does the Work Rule.** When a surface needs definition, add or strengthen a 1px hairline; do not reach for a shadow or a tinted panel.
+**The Quiet Surface Rule.** Las superficies se separan con un borde de 1px o 1.5px según su jerarquía sobre el fondo gris o blanco; no se agregan `box-shadow` decorativas, degradados ni `transform` en hover. La única sombra permitida es el halo de foco.
 
 ## Shapes
 
-Corners descend with the container: 24px frame, 16px panels (18px for the chat shell), 14px content cards (tickets, products, empty states), 10px fields and primary pay surfaces (search, segmented track, Cobrar), 9px sidebar items and thumbnails, 8px compact controls (category tabs, add buttons, product steppers), 7px dense cart steppers, and 4–7px chips, counts and keycaps. Circular geometry is reserved for the success mark, the chat empty mark, and status dots.
+Esquinas suaves de 4px y 6px: 4px para miniaturas, chips, badges, contadores y focos pequeños; 6px para botones, inputs, áreas de texto, tarjetas y paneles. Los bordes estructurales son de 1px; las tarjetas del catálogo, inputs, steppers, buscador y composer usan 1.5px `#adb5bd`, y el foco agrega un halo suave de 3px sin cambiar el grosor del borde. No hay radios tipo píldora ni valores mayores a 6px; las formas circulares solo existen dentro de pictogramas SVG.
 
-Borders are 1px throughout, in Hairline for structure and Strong Hairline for interactive fields and steppers. Dashed 1px borders are the signature of absence and receipt structure: empty ticket/catalog/answer states and the ticket footer divider. Media is a 16:9 flat tinted field, not a photo. There is no clipping beyond card overflow, no inset bevel, and no decorative gradient.
+### Named Rules
 
-### Named Rule
-**The Radius Follows the Container Rule.** Bigger container, bigger corner: frame 24, panel 16, card 14, field 10, control 8, chip 5. Never round a chip like a card or a card like the frame.
+**The Strong Contour Rule.** Los bordes estructurales son de 1px; las tarjetas y los controles (inputs, stepper, buscador, composer) usan 1.5px en `#adb5bd` para un contorno más firme. Ningún borde supera 1.5px y el error se comunica con color (`danger-*`) + texto, y con icono en alertas. Audit test: no existe `border-width` mayor a 1.5px.
 
 ## Components
 
+### Top bar and navigation
+Barra superior blanca de 56px con borde inferior de 1px. El sello de PosIA es un cuadrado violeta de 30px con radio 4px y el pictograma blanco de recibo propio del producto, seguido del wordmark «PosIA» en 18px/600. La etiqueta de contexto («Caja», «Asistente», «Chat») va en 12px gris apagado separada por un hairline. Los enlaces de navegación son violeta, 13px/500, 34px de alto, radio 4px, sin subrayado base; hover con fondo `surface-muted` y subrayado; el activo lleva fondo `primary-soft`, texto `primary-hover` y peso 600. La sesión muestra el nombre y el rol en dos líneas compactas o «Caja 1 / Mostrador» con enlace «Ingresar». En móvil los grupos se acomodan en dos filas visibles sin drawer y el wordmark baja a 16px.
+
 ### Buttons
-- **Shape:** compact, full-width where it belongs to a card; 8px radius for the red Agregar (40px tall) and 10px for the green Cobrar (48px tall). Toolbar and assistant buttons use 9px at 38px tall (36px in the small variant).
-- **Primary add:** Action Red fill, white 12px/650 label, 5px gap to a 14px plus icon; hover darkens to Pressed Red; active drops 1px; disabled becomes Quiet Wash with Muted Slate text.
-- **Pay:** full-width green, 14px/700 label on the left, arrow on the right, 16px side padding; hover Pressed Green; disabled Quiet Wash with Faint Slate; on submit the label becomes "Cobrando…".
-- **Ghost / text:** white with a Strong Hairline and Slate text (Ver ventas, Copiar); text buttons are 11px/650 with a 40px hit area, underline on hover, Red Ink for destructive Vaciar.
-- **Focus:** 2px Ink outline at 2px offset on every control; fields add the soft 3px halo instead.
+- **Shape:** 34px de alto (38px en el carrito y en el recibo), radio 6px, padding horizontal 10–12px (16px en «Cobrar»), tipografía 13px/500.
+- **Primary:** relleno violeta `#714b67`, borde 1px violeta, texto blanco; hover `#604058`, active `#5a3c52`; deshabilitado en `surface-active` con texto apagado. Se usa para Agregar, Cobrar, Consultar, Enviar, Nueva venta y acciones primarias.
+- **Secondary / Ghost:** fondo blanco, borde 1px `#ced4da`, texto `#212529`; hover `surface-muted` con borde `#adb5bd`. Botones de texto y enlaces usan violeta o `danger-text` para acciones destructivas como «Vaciar».
+- **Focus:** outline violeta de 2px con offset 2px. En puntero grueso los botones de acción y filtros suben a 48px de alto, el envío del chat a 45px y los botones de icono y stepper a 44px.
 
-### Search and Filters
-- **Search field:** 42px tall, 10px radius, Strong Hairline, a 17px Muted Slate magnifier inset 12px, and an F2 keycap on the right. Focus turns the border Ink and adds the 3px ink halo. The clear button is a 40px square that appears only with text.
-- **Density control:** a 48px Haze track with 3px padding holding three 38×40 icon buttons at 7px radius; the active one is a white thumb with the active-segment shadow. It disappears below 1200px.
-- **Category tabs:** 40px tall, 8px radius, 1px Hairline, 11.5px/600 Slate label plus an 11px tabular count in a Haze pill. Active inverts to Ink fill, white text and a translucent white count. Hover only strengthens the border.
+### Search and filters
+- **Search field:** 38px de alto, radio 6px, borde 1.5px `#adb5bd`, fondo blanco, lupa SVG de 16px, texto de input de 16px con caret violeta, etiqueta visible «Buscar o escanear un producto» de 12px/500. Foco único: borde `#b8a5b3` + halo violeta de 3px. El botón de limpiar es un cuadrado de 28px con radio 4px que aparece solo con texto; la tecla F2 se muestra en un keycap gris de 4px de radio.
+- **Badges de búsqueda:** chips de fondo `primary-soft`, borde `primary-border`, texto `primary-hover`, radio 4px, 12px/500; el contador `+N` invierte a violeta pleno con texto blanco y cifras tabulares. Se muestran dentro del campo, hasta 3 recientes más el contador.
+- **Category tabs:** 34px de alto, fondo blanco, borde 1px `#ced4da`, radio 6px, texto 13px/500 `text-soft`; hover `surface-muted`. La activa usa `primary-soft`, borde `primary-border` y texto `primary-hover` 600. El contador es un chip gris de 4px de radio con cifras tabulares (nunca una píldora).
 
-### Cards and Containers
-- **Corner style:** 14px for ticket and product cards, 16px for panels and answer cards.
-- **Background:** white; no tinted card bodies.
-- **Border:** 1px Hairline at rest, Strong Hairline on hover.
-- **Internal padding:** 13px for tickets, 11–12px for product bodies, 16–18px for panels, 18–20px for answer cards.
-- **Ticket card:** 124px minimum height; id and green Cobrada chip on top, a two-line clamped product summary, time and article count in 11px tabular meta, then a dashed-top footer with the total. Hover: Strong Hairline, faint shadow, 1px lift.
-- **Product card:** 16:9 category field with an 11px/750 uppercase category name at top-left, a translucent white stock chip at top-right (Amber Wash for "Quedan N", Red Wash for "Sin stock"), and an authored category pictogram at 38–62px. Below: a two-line clamped 13px name, 17px tabular price, then a 40px red Agregar that swaps in place for a 40px stepper once the product is in the cart.
-- **Empty states:** dashed Strong Hairline at 14px radius, centered Muted Slate copy capped at 34–38ch, and an 18–22px pictogram, with a 78px authored cart drawing in the empty rail.
+### Product cards
+Tarjeta blanca con borde 1.5px `#adb5bd`, radio 6px, padding 14px, min-height 132px. A la izquierda, miniatura de 64px con radio 4px y borde 1px: imagen real del producto con `object-fit: cover` o monograma violeta en `surface-muted`. A la derecha: nombre en 27px/600 con `overflow-wrap: anywhere`, fila de metadatos en 12px con categoría a la izquierda y stock a la derecha, precio en 39px/700 tabular y acciones de 34px (botón «Agregar» primario o stepper de cantidad con borde 1.5px). La estrella de favorito es un botón de 34px en la esquina superior derecha, radio 4px: contorno gris en reposo, relleno ámbar `#f0ad4e` con trazo `#d39e00` cuando está activo. Stock bajo usa chip `warning-*` («Quedan N»); sin stock usa chip `danger-*` («Sin stock»). Hover y foco de la tarjeta cambian el borde a violeta, sin sombra ni transformación. En puntero grueso, estrella, stepper y botón suben a 44–48px.
 
-### Inputs and Fields
-- **Style:** white, 1px Strong Hairline, 10px radius for the main search and the 112px-min assistant textarea.
-- **Focus:** Ink border plus the 3px 6% ink halo; no glow color.
-- **Density:** the assistant textarea is 15px/1.5 with 12–13px padding; the chat composer is borderless inside an 11px-radius row that carries the focus treatment.
+### Cart and checkout panel (signature)
+Panel blanco de borde 1px `#dee2e6` y radio 6px, sticky en escritorio con encabezado «Carrito» (18px/600), contador y acción destructiva «Vaciar». Cada línea tiene miniatura de 40px con radio 4px (imagen real o letra violeta), nombre 13px/600 en hasta dos líneas, precio unitario 12px tabular, stepper compacto de 34px con borde 1.5px, total de línea 13px/600 tabular y botón de quitar de 30px que vira a `danger-*` en hover. El bloque de cobro queda fijo al pie: etiqueta «Total» y cantidad de artículos a la izquierda, total en 32px/600 tabular a la derecha, y botón «Cobrar» violeta de 38px a ancho completo. Estado vacío con ilustración de recibo en gris y ayudas de teclado. Error de cobro en alerta `danger-bg` / `danger-border` / `danger-text` con icono. Al cobrar, el panel se convierte en el recibo: marca cuadrada de 44px en `primary-soft` con borde `primary-border` y radio 6px, chip «Cobrada» en el mismo tratamiento, «Venta N°…», total en 36px/600 tabular (32px bajo 620px), líneas vendidas en 12px, botón «Nueva venta» violeta y enlace violeta «Ver en administración». En móvil el panel se apila debajo del catálogo y una barra fija blanca con borde `primary-border` y radio 6px muestra icono, contador, total y «Ver carrito»; desaparece cuando el panel está a la vista o cuando se muestra el recibo.
 
-### Navigation
-- **Desktop sidebar:** 232px white, 20px top and 14px side padding, 38px red rounded-square mark with a white ticket glyph, 18px/800 wordmark and an 11px/700 0.1em uppercase sub-line. Groups are 11px/700 uppercase Muted Slate labels; items are 40px tall, 9px radius, 13px/550 Slate with 1.75px icons. Hover is Haze; active is Red Wash with Red Ink and weight 650. External links add a 12px 40%-opacity arrow.
-- **Footer:** a 34px avatar tile, 12px/650 name, 11px Muted Slate role, then a 30px icon button; separated by a 1px Hairline.
-- **Compact:** 52px sticky white topbar with a 40px menu button, a 26px red mark and the 14px/800 wordmark; the context label sits right. Sidebar becomes a 286px off-canvas drawer with a scrim and a 32px close button.
+### Assistant
+Paneles blancos de borde 1px `#dee2e6` y radio 6px. «Consultas rápidas» es un panel lateral de 330px con filas separadas por hairlines, iconos de 28px en tiles `surface-muted` con radio 4px, títulos 13px/600 y preguntas 12px apagadas; cierra con la nota de solo lectura. El composer es un panel con etiqueta «Tu consulta» en 13px/600 en caja normal, textarea de 16px con borde 1.5px `#adb5bd`, radio 6px, mínimo 112px de alto y foco único de borde + halo; al pie, contador de caracteres tabular y botón «Consultar» violeta de 34px. La respuesta se muestra en panel blanco con encabezado separado por hairline, título 15px/600, badge «Datos del POS» en `primary-soft`/`primary-border`/`primary-hover` y botón «Copiar» secundario; la pregunta repetida va en una caja neutra `surface-muted` con borde 1px y radio 6px, y la respuesta en prosa de 14px con líneas de 72ch máximo. El estado vacío es un panel blanco con borde 1px y texto apagado; los errores usan la alerta `danger-*`.
 
-### Checkout Rail (signature)
-The cart rail (320–400px) is the checkout instrument. Header: 17px cart icon, 15px/700 "Carrito", an 11px tabular count badge and a Red Ink Vaciar text button. Under it, 22px context pills for Mostrador and Caja 1 plus an 11px uppercase date. The line list is the only flexible region; each line pairs a 42px tinted category thumbnail with a two-line name, an 11px unit price, a 40px stepper (30×32 step buttons, 12px/700 tabular quantity) and a 12px/750 line total. The checkout block holds the 27px/750 tabular total and the 48px green Cobrar.
+### Chat
+Shell blanco de borde 1px y radio 6px, ancho máximo 980px, llenando el alto disponible. Cabecera con «Conversación» 13px/600 y badge «Datos del POS» en violeta suave. El hilo tiene turnos con separación de 16px: el mensaje del usuario va alineado a la derecha con fondo violeta pleno, texto blanco, radio 6px y 13px/1.5; la respuesta de IA lleva avatar de 26px en `primary-soft` con borde `primary-border` y radio 4px, y burbuja `surface-muted` con borde 1px, radio 6px y texto 14px/1.6. Títulos, listas, citas (caja con borde completo, sin barra lateral) y tablas (contenedor `.msg-table-scroll` de borde 1px, radio 4px, scroll horizontal y cifras tabulares) siguen la misma paleta. El chat vacío muestra marca de 44px en `primary-soft`, título 18px/600, explicación 13px apagada y chips de sugerencia secundarios de 34px. El composer es una fila de 38px con borde 1.5px `#adb5bd`, radio 6px, textarea de 16px sin borde ni outline propio, foco único borde + halo y botón «Enviar» violeta integrado a la derecha; debajo van las pistas en 12px. El indicador de escritura son tres cuadrados violetas de 6px con animación de opacidad, sin círculos. Los errores se muestran como aviso `danger-*` dentro del composer.
 
-The CTA enables as soon as the cart has items and submits the sale directly, without entering a payment method.
-
-### Receipt (signature)
-After a sale, the rail becomes a receipt: a 52px green circle with a check, a green Cobrada chip, "Venta N°…", the 36px tabular total, a one-line article and stock note, a sold-line list (quantity, name, line total) capped at 160px, a 44px "Nueva venta" button and a "Ver en administración" text link. It replaces the live cart in place; scanning again dismisses it.
-
-### Assistant and Chat
-The assistant uses a 330px "Consultas rápidas" panel: 28px icon tiles on Haze, 11.5px/650 titles, 11px queries separated by hairlines, and a shield note that states the read-only contract. The composer is a 16px-radius panel with an uppercase 11px label, a 112px textarea, an 11px tabular character count and the red Consultar. Answers sit in a 16px panel: a 12px/750 header with a green "Datos del POS" badge, the echoed question in a Haze box, and 14px/1.65 prose capped at 72ch.
-
-Chat is one 18px-radius shell: a 12px header with a green-dot "Datos del POS" status, a 16px-gap thread, user messages as Ink bubbles with a 13/13/4/13 radius, AI messages as Haze bodies with a 4/13/13/13 radius beside a 26px red sparkle tile. Empty chat shows a 54px Red Wash circle, 18px question, 12px explanation and 30px suggestion chips. The composer row pairs a borderless 13px textarea with a 34px red Enviar.
-
-### Feedback
-Toasts are fixed Ink bars at the bottom center, 11.5px white text, 10px radius and the Popover shadow; destructive clears offer a 6-second Deshacer. Alerts and notices are Red Wash with Red Ink and a 1px pale red border. Status chips are 11px/750 uppercase on Green Wash. Motion is 100–220ms ease for state changes, 600ms for the green wash on a newly added cart line, and a 1.2s breathing loop for chat typing dots; `prefers-reduced-motion` collapses every duration to 0.01ms.
+### Feedback and motion
+Los toasts son barras fijas al pie con fondo `primary-soft`, borde `primary-border`, texto `primary-hover`, radio 6px y acción «Deshacer» subrayada; no llevan sombra. Las transiciones de color y borde duran 120ms ease-in-out; el toast aparece en 140ms; una línea nueva del carrito destella con un lavado `primary-soft` de 600ms; el indicador de escritura respira cada 1.2s. Con `prefers-reduced-motion: reduce` todas las animaciones y transiciones se reducen a 0.01ms y el indicador de escritura queda estático. Ningún hover usa transformaciones.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the desktop frame in at least 20px of cool paper with a 24px radius, a 232px white sidebar and a cart rail capped at 400px.
-- **Do** reserve Action Red for adding and asking, Pay Green for taking money, and Stock Amber for warnings.
-- **Do** set every price, quantity, count and total in tabular numerals.
-- **Do** define surfaces with 1px Hairline borders and the 14px card / 16px panel radius pair.
-- **Do** place category tints only behind pictograms and thumbnails, paired with their dark category ink.
-- **Do** hold primary controls at 40px, dense cart steppers at 32px inside a 40px stepper, and never below a 24px target.
-- **Do** keep total, count and the pay CTA visible while cart lines flex, and use the compact cart bar until the rail is in view.
-- **Do** format pesos as "$ 4.500".
-- **Do** author pictograms as SVG: 1.75px strokes for UI, 1.5px for category art.
+
+- **Do** usar el fondo `#f6f5f4`, superficies blancas, bordes de 1px para la estructura y 1.5px `#adb5bd` en tarjetas, inputs, steppers y composer.
+- **Do** reservar el violeta `#714b67` para acciones primarias, enlaces, selección y foco; el rojo `#dc3545` solo para errores y acciones destructivas; el ámbar `#f0ad4e` / `#d39e00` solo para la estrella de favorito.
+- **Do** usar `primary-soft` / `primary-border` / `primary-hover` para estados de éxito, confirmaciones, mensajes y badges; nunca introducir un color de éxito o cobro ajeno al acento.
+- **Do** usar una sola tipografía del sistema en 14px base con pesos 400–600 (precio de venta en 700) y etiquetas en caja normal.
+- **Do** mantener radios de 4px en chips, miniaturas, badges y contadores y de 6px en botones, inputs, tarjetas y paneles.
+- **Do** usar un único halo suave de foco junto al borde coloreado en inputs y `outline` violeta de 2px en botones y enlaces, sin contornos dobles.
+- **Do** mantener el catálogo en tarjetas de 3 → 2 → 1 columnas por container query, con miniatura de 64px, nombre de 27px y precio de venta de 39px/700 tabular como actor principal.
+- **Do** mostrar la imagen real opcional del producto o un monograma violeta, sin fondos de color por rubro ni pictogramas decorativos.
+- **Do** mantener el total y el CTA «Cobrar» siempre visibles en escritorio y la barra fija equivalente en móvil; en pantallas compactas llevar la vista al carrito al mostrar un recibo o un error.
+- **Do** subir los objetivos táctiles a 44–48px en puntero grueso y respetar `prefers-reduced-motion`.
+- **Do** formatear los pesos como `$ 4.500` y usar cifras tabulares en todo dinero, cantidad y contador.
 
 ### Don't:
-- **Don't** add product photos, fake customers, tables, shifts, discounts, taxes, promos or testimonials; the almacén data is the only content.
-- **Don't** use red on the Cobrar button or green on Agregar.
-- **Don't** put shadows on content cards at rest; the frame owns structural depth.
-- **Don't** set functional copy below 11px, with keycap glyphs (9–10px) as the only exception.
-- **Don't** introduce page-level kickers or eyebrows; uppercase 11px belongs to sidebar groups and micro-labels.
-- **Don't** use gradients, glass, backdrop blur or tinted page sections.
-- **Don't** replace Figtree with a display or serif face, or money with proportional figures.
-- **Don't** round a chip like a card, a card like a panel, or a panel like the frame.
+
+- **Don't** envolver la aplicación en marcos flotantes ni sombras decorativas; la página es plana sobre `#f6f5f4` con barra superior blanca de 56px.
+- **Don't** usar un color de éxito o cobro ajeno al acento violeta, ni rojos para precios, favoritos, botones de agregar o decoración.
+- **Don't** usar bordes mayores a 1.5px, contornos dobles en campos, píldoras, controles circulares ni radios mayores a 6px.
+- **Don't** agregar `box-shadow` decorativas, degradados, glass, backdrop blur ni `transform` en hover; solo existe el halo de foco.
+- **Don't** descargar fuentes, usar una tercera tipografía, mayúsculas con tracking decorativo ni superar el peso 600 salvo el precio de venta en 700.
+- **Don't** agregar fotos de banco, clientes, mesas, turnos, medios de pago, descuentos, impuestos, tickets impresos ni métricas inventadas; el catálogo y las ventas reales son el único contenido.
+- **Don't** agregar fondos de color por rubro ni pictogramas decorativos en tarjetas, carrito o paneles.
+- **Don't** reemplazar el logo propio de PosIA por el de Venta Simple; el sello conserva el dibujo de recibo de PosIA en violeta.

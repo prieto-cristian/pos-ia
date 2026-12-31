@@ -36,21 +36,21 @@ Un punto de venta y un asistente comercial en la misma aplicación: el asistente
 - El asistente tiene seis consultas autorizadas: stock bajo, productos más vendidos, resumen de ventas, comparación de ventas por producto, rotación y cobertura de stock, y rentabilidad de ventas.
 - Restricciones del asistente: solo lectura, sin SQL arbitrario, sin internet ni archivos del proyecto, sin crear ni modificar datos, sin inventar información.
 - No están modelados: cliente, mesa, salón, turno de caja, propina, descuentos, promociones, impuestos desglosados ni impresión de tickets.
-- No hay fotos de productos ni un logo provisto por el cliente. El sitio usa un mark de PosIA dibujado para la ocasión; no reproduce el logo de la referencia. No hay testimonios ni casos de éxito. Los datos de la base local son de demostración.
+- Las imágenes de producto son opcionales y las carga el usuario desde la administración; no hay banco de fotos ni logo provisto por el cliente. El sitio usa un mark de PosIA dibujado para la ocasión; no reproduce el logo de Venta Simple ni el de ninguna referencia. No hay testimonios ni casos de éxito. Los datos de la base local son de demostración.
 - La aplicación es Django 6.1 con HTML, CSS y JavaScript, Django Template Language (DTL), patrón Model View Template (MVT) y vistas basadas en clases (CBVs); no hay build de frontend.
 
 ## Brand Commitments
 
 - El producto se llama PosIA. El repositorio y la documentación usan también el nombre DatIA.
 - La voz es directa, operativa y rioplatense: "Agregá", "Cobrá", "Revisá", sin adornos.
-- La referencia visual vinculante es la imagen de un POS de restaurante compartida por el usuario: shell claro con sidebar, tarjetas blancas, rojo de acción, verde de cobro y rail de carrito a la derecha. El contenido debe ser el almacén real, no un restaurante.
+- La referencia visual vinculante es el sistema «El escritorio liviano» de Venta Simple: página plana sobre #f6f5f4, superficies blancas, bordes finos de 1px/1.5px, un único acento violeta #714b67 para acciones y selección, rojo solo para errores y acciones destructivas, ámbar para favoritos, tipografía del sistema en 14px base, radios de 4px y 6px, sin sombras decorativas, y barra superior blanca de 56px con el catálogo en tarjetas y el carrito como panel lateral. El contenido debe ser el almacén real, no un restaurante.
 
 ## Evidence on Hand
 
 - Catálogo y ventas reales en `db.sqlite3`; comando `poblar_demo --reset` para regenerar 12 meses de historial sintético.
 - Consultas y períodos documentados en `README.md`; restricciones del asistente en `RESTRICCIONES.md`.
 - Rutas existentes: `/ventas/pos/`, `/agente/`, `/chat/`, `/admin/`.
-- Ausencias que no deben fabricarse: fotos de producto, logo original, clientes, reseñas, métricas de negocio, descuentos o impuestos.
+- Ausencias que no deben fabricarse: banco de fotos de producto, logo original, clientes, reseñas, métricas de negocio, descuentos o impuestos.
 
 ## Product Principles
 

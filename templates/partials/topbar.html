@@ -1,0 +1,74 @@
+<header class="barra-superior">
+    <div class="contenedor barra-interior">
+        <div class="marca">
+            <a class="marca-enlace" href="{% url 'pos' %}">
+                <span class="marca-sello" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/>
+                        <path d="M9 8h6M9 12h6"/>
+                    </svg>
+                </span>
+                <span class="marca-nombre">PosIA</span>
+            </a>
+            <span class="marca-etiqueta" aria-hidden="true">
+                {% if nav_activo == 'asistente' %}
+                    Asistente
+                {% elif nav_activo == 'chat' %}
+                    Chat
+                {% else %}
+                    Caja
+                {% endif %}
+            </span>
+        </div>
+
+        <nav class="acciones-cabecera" aria-label="Navegación principal">
+            <div class="nav-grupo nav-grupo--operacion" role="group" aria-label="Operación">
+                <a class="enlace-cabecera{% if nav_activo == 'caja' %} is-active{% endif %}"
+                   href="{% url 'pos' %}"
+                   {% if nav_activo == 'caja' %}aria-current="page"{% endif %}>Caja</a>
+                <a class="enlace-cabecera{% if nav_activo == 'asistente' %} is-active{% endif %}"
+                   href="{% url 'agente:chat' %}"
+                   {% if nav_activo == 'asistente' %}aria-current="page"{% endif %}>Asistente</a>
+                <a class="enlace-cabecera{% if nav_activo == 'chat' %} is-active{% endif %}"
+                   href="{% url 'chat' %}"
+                   {% if nav_activo == 'chat' %}aria-current="page"{% endif %}>Chat</a>
+            </div>
+
+            <span class="nav-separador" aria-hidden="true"></span>
+
+            <div class="nav-grupo nav-grupo--gestion" role="group" aria-label="Gestión">
+                <a class="enlace-cabecera"
+                   href="{% url 'admin:productos_producto_changelist' %}">Productos</a>
+                <a class="enlace-cabecera"
+                   href="{% url 'admin:ventas_venta_changelist' %}">Ventas</a>
+                <a class="enlace-cabecera"
+                   href="{% url 'admin:compras_compra_changelist' %}">Compras</a>
+                <a class="enlace-cabecera"
+                   href="{% url 'admin:index' %}">Administración</a>
+            </div>
+
+            <span class="nav-separador" aria-hidden="true"></span>
+
+            <div class="sesion">
+                {% if request.user.is_authenticated %}
+                    <span class="sesion-dato">
+                        <span class="sesion-nombre">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </span>
+                        <span class="sesion-rol">
+                            {% if request.user.is_staff %}Administración{% else %}Sesión iniciada{% endif %}
+                        </span>
+                    </span>
+                {% else %}
+                    <span class="sesion-dato">
+                        <span class="sesion-nombre">Caja 1</span>
+                        <span class="sesion-rol">Mostrador</span>
+                    </span>
+                    <a class="enlace-cabecera" href="{% url 'admin:login' %}">Ingresar</a>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+</header>

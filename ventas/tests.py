@@ -865,13 +865,15 @@ class ImagenEnCajaTests(CajaBaseTests):
         self.assertIn("Almacén", tarjeta)
         self.assertIn("10 u.", tarjeta)
 
-    def test_caja_mantiene_el_icono_de_categoria_en_la_tarjeta_del_producto_sin_imagen(self):
+    def test_caja_muestra_monograma_violeta_en_la_tarjeta_del_producto_sin_imagen(self):
         response = self.client.get(reverse("pos"))
         tarjeta = tarjeta_de_producto(response, self.cafe)
 
-        self.assertIn("product-icon", tarjeta)
-        self.assertIn("#cat-bebidas", tarjeta)
+        self.assertIn("product-thumb monograma", tarjeta)
+        self.assertIn(">C<", tarjeta.replace("\n", "").replace(" ", ""))
         self.assertNotIn("<img", tarjeta)
+        self.assertNotIn("product-icon", tarjeta)
+        self.assertNotIn("#cat-", tarjeta)
 
 
 class DetalleVentaAdminTests(TestCase):

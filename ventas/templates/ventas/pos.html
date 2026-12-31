@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="pos">
+<div class="contenedor pos">
     <div class="pos-main">
         <noscript>
             <div class="noscript">
@@ -20,19 +20,19 @@
 
         <section class="catalog" aria-labelledby="catalog-title">
             <div class="catalog-head">
-                <h2 id="catalog-title" class="section-title">
+                <h1 id="catalog-title" class="section-title">
                     Catálogo
                     <span class="count-pill" id="catalog-count"
                           aria-live="polite">{{ cantidad_resultados }}</span>
                     <span class="sr-only">productos</span>
-                </h2>
+                </h1>
             </div>
 
             <div class="catalog-tools">
                 <search class="catalog-search">
                     <form class="search-form" id="search-form"
                           action="{% url 'pos' %}" method="get">
-                        <label class="sr-only" for="busqueda">
+                        <label class="search-label" for="busqueda">
                             Buscar o escanear un producto
                         </label>
                         <div class="search-field">
@@ -112,7 +112,7 @@
                     </ul>
                 {% endif %}
                 <div class="success-actions">
-                    <button class="btn btn--green" type="button"
+                    <button class="btn btn--primary" type="button"
                             id="new-sale">
                         Nueva venta
                         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
@@ -157,11 +157,12 @@
                         <li class="cart-line"
                             data-producto-id="{{ linea.producto.pk }}"
                             data-cantidad="{{ linea.cantidad }}">
-                            <div class="cart-thumb"
-                                 data-cat="{{ linea.categoria_slug }}">
-                                <svg class="icon" aria-hidden="true">
-                                    <use href="#cat-{{ linea.categoria_slug }}"></use>
-                                </svg>
+                            <div class="cart-thumb">
+                                {% if linea.producto.imagen %}
+                                    <img src="{{ linea.producto.imagen.url }}" alt="">
+                                {% else %}
+                                    <span aria-hidden="true">{{ linea.producto.nombre|slice:":1"|upper }}</span>
+                                {% endif %}
                             </div>
                             <div class="cart-line-body">
                                 <div class="cart-line-top">
@@ -206,12 +207,12 @@
                      {% if lineas %}hidden{% endif %}>
                     <svg class="empty-art" viewBox="0 0 96 96"
                          fill="none" stroke="currentColor"
-                         stroke-width="1.6" stroke-linecap="round"
+                         stroke-width="1.5" stroke-linecap="round"
                          stroke-linejoin="round" aria-hidden="true">
                         <path d="M26 10h44v76l-7-5-7 5-8-5-8 5-7-5-7 5V10z"/>
                         <path d="M36 30h24M36 42h24M36 54h14"/>
                         <path d="M36 70v8M41 70v8M46 70v8M53 70v8M58 70v8"
-                              stroke-width="2"/>
+                              stroke-width="1.5"/>
                     </svg>
                     <p class="empty-title">Carrito vacío</p>
                     <p class="empty-copy">
@@ -228,6 +229,12 @@
 
             <div class="cart-checkout">
                 <div class="cart-total-row">
+                    <div class="cart-total-label">
+                        <span>Total</span>
+                        <span class="cart-total-meta" id="cart-total-meta">
+                            {{ total_unidades }} artículo{{ total_unidades|pluralize:"s" }}
+                        </span>
+                    </div>
                     <strong class="cart-total" id="cart-total"
                               aria-live="polite">{{ total|pesos }}</strong>
                 </div>
@@ -242,7 +249,6 @@
                         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
                     </button>
                 </form>
-
             </div>
         </div>
     </aside>
@@ -262,9 +268,7 @@
 {% block scripts %}
 <template id="cart-line-template">
     <li class="cart-line">
-        <div class="cart-thumb" data-cat="otros">
-            <svg class="icon" aria-hidden="true"><use href="#cat-otros"></use></svg>
-        </div>
+        <div class="cart-thumb"></div>
         <div class="cart-line-body">
             <div class="cart-line-top">
                 <p class="cart-line-name"></p>
