@@ -35,17 +35,21 @@ typography:
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.3
-  total-lg:
+  cart-title:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
-    fontSize: "2.25rem"
+    fontSize: "1.5rem"
     fontWeight: 600
-    lineHeight: 1.05
-    letterSpacing: "-0.02em"
+    lineHeight: 1.3
+  cart-item:
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.3
   total:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
-    fontSize: "2rem"
+    fontSize: "2.75rem"
     fontWeight: 600
-    lineHeight: 1
+    lineHeight: 1.05
     letterSpacing: "-0.02em"
   price:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif"
@@ -143,8 +147,8 @@ components:
     textColor: "{colors.on-primary}"
     typography: "{typography.button}"
     rounded: "{rounded.md}"
-    padding: "0 16px"
-    height: "38px"
+    padding: "0 20px"
+    height: "52px"
   header-bar:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
@@ -234,12 +238,12 @@ PosIA adopta el sistema de Venta Simple como un back office claro y de bajo ruid
 El material es exacto y plano. Una sola pila sans del sistema hace toda la conversación, con 14px base, pesos 400–600 y el precio de venta en 700. El dinero usa números tabulares. No hay sombras decorativas, degradados, vidrio, blur, mayúsculas con tracking ni transformaciones en hover: la única sombra del sistema es el halo suave de foco. Cada producto muestra su imagen real opcional o un monograma violeta, sin fondos de color por rubro. El éxito y la confirmación usan la familia violeta suave (`primary-soft`, `primary-border`, `primary-hover`), nunca un color de éxito ajeno al acento; el rojo queda para errores y acciones destructivas, y el ámbar para la estrella de favorito.
 
 **Key Characteristics:**
-- Fondo gris cálido `#f6f5f4` con superficies blancas, barra superior blanca de 56px y contenedor `min(1440px, calc(100% - 48px))`.
+- Fondo gris cálido `#f6f5f4` con superficies blancas, barra superior blanca de 56px y contenido de ancho completo con márgenes laterales de 24px (16px en móvil).
 - Un único acento violeta `#714b67` para botones primarios, enlaces y selección; rojo solo para errores y acciones destructivas; ámbar para favoritos.
 - Tipografía del sistema en 14px base, pesos 400–600 salvo el precio de venta en 700; etiquetas en caja normal.
 - Bordes de 1px (`#dee2e6` / `#ced4da`) y 1.5px `#adb5bd` en tarjetas e inputs; radios de 4px y 6px; cero sombras decorativas.
 - Catálogo en tarjetas blancas de 3 → 2 → 1 columnas por container query, miniatura de 64px con imagen o monograma violeta, nombre de 27px y precio de 39px/700 tabular.
-- Panel de carrito blanco de borde 1px y radio 6px, con total tabular grande y CTA «Cobrar» violeta; en móvil se apila con barra fija de resumen.
+- Panel de carrito blanco de borde 1px y radio 6px, legible a distancia: ítems de 20px, precio unitario de 18px, total tabular de 44px y CTA «Cobrar» violeta de 52px; en móvil se apila con barra fija de resumen ampliada.
 - Foco de inputs con borde `#b8a5b3` y halo violeta único; outline violeta de 2px en el resto de los controles.
 
 ## Colors
@@ -290,10 +294,11 @@ Paleta neutra de oficina con un acento violeta sobrio y estados semánticos est�
 
 ### Hierarchy
 
-- **Display** (600, 1.125rem/18px, line-height 1.3): títulos de página (Caja, Asistente comercial, Chat), nombre de marca, título del carrito, título del recibo y título del chat vacío.
+- **Display** (600, 1.125rem/18px, line-height 1.3): títulos de página (Caja, Asistente comercial, Chat), nombre de marca y título del chat vacío.
 - **Price** (700, 2.4375rem/39px, line-height 1.05, tracking -0.02em, tabular): precio de venta en las tarjetas del catálogo; único uso de peso 700.
-- **Receipt Total** (600, 2.25rem/36px, line-height 1.05, tracking -0.02em, tabular): total del recibo de venta cobrada; baja a 32px bajo 620px.
-- **Cart Total** (600, 2rem/32px, line-height 1, tracking -0.02em, tabular): total del carrito.
+- **Cart Title** (600, 1.5rem/24px, line-height 1.3): título «Carrito» y título del recibo «Venta N°…».
+- **Cart Item** (600, 1.25rem/20px, line-height 1.3): nombre del ítem en el carrito, total de línea, título del carrito vacío y total de la barra móvil.
+- **Cart and Receipt Total** (600, 2.75rem/44px, line-height 1.05, tracking -0.02em, tabular): total del carrito y total del recibo de venta cobrada.
 - **Card Title** (600, 1.6875rem/27px, line-height 1.2): nombre de producto en las tarjetas del catálogo.
 - **Title** (600, 0.9375rem/15px, line-height 1.25): títulos de estados vacíos, títulos de paneles y encabezado de respuesta.
 - **Body** (400, 0.875rem/14px, line-height 1.5; 1.65 en respuestas y 1.6 en chat): texto base, prosa del asistente y mensajes de IA.
@@ -315,12 +320,12 @@ Paleta neutra de oficina con un acento violeta sobrio y estados semánticos est�
 
 ## Layout
 
-- **Contenedor:** `min(1440px, calc(100% - 48px))` centrado; en ≤720px pasa a `calc(100% - 32px)`.
-- **Barra superior:** 56px de alto en escritorio, blanca, borde inferior de 1px; sello violeta de 30px con radio 4px, wordmark «PosIA» 600 en 1.125rem, etiqueta de contexto separada por hairline, navegación de operación (Caja, Asistente, Chat), gestión (Productos, Ventas, Compras, Administración) y sesión. Los enlaces miden 34px (48px en puntero grueso). En ≤720px la barra se apila en una fila de marca y dos filas de enlaces (operación + sesión, gestión), sin drawer ni menú oculto; el wordmark baja a 1rem y se ocultan la etiqueta de contexto y el rol de sesión.
-- **Caja:** grilla `minmax(0, 1fr) clamp(300px, 26vw, 360px)` con gap de 16px y padding vertical 16px/32px; entre 981px y 1199px el carrito se fija en 320px. El panel de carrito es sticky a 16px, mide `calc(100dvh - 88px)` con mínimo 420px, y sus líneas son la única región que hace scroll: encabezado, total y CTA quedan siempre visibles. En ≤980px la caja se apila en columna con 84px de padding inferior, el panel de carrito deja de ser sticky y una barra fija inferior muestra cantidad, total y «Ver carrito» mientras el carrito no está en pantalla.
-- **Catálogo:** título de sección con contador; buscador con etiqueta de 12px; riel de categorías que envuelve; resultados en un contenedor de consulta (`container-type: inline-size`). La grilla tiene 3 columnas con gap de 12px, baja a 2 columnas bajo 56rem de ancho de contenedor y a 1 columna bajo 36rem. Cada tarjeta mide al menos 132px de alto, padding 14px, borde 1.5px y radio 6px; miniatura de 64px a la izquierda y contenido a la derecha.
+- **Contenedor:** ancho completo de la ventana con padding lateral de 24px; en ≤720px pasa a 16px. Sin ancho máximo centrado: en escritorio la barra, la caja, el asistente y el chat ocupan todo el ancho disponible.
+- **Barra superior:** 56px de alto en escritorio, blanca, borde inferior de 1px; sello violeta de 30px con radio 4px, wordmark «PosIA» 600 en 1.125rem, navegación de operación (Caja, Asistente, Chat), gestión (Productos, Ventas, Compras, Administración) y sesión. Los enlaces miden 34px (48px en puntero grueso). En ≤720px la barra se apila en una fila de marca y dos filas de enlaces (operación + sesión, gestión), sin drawer ni menú oculto; el wordmark baja a 1rem y se oculta el rol de sesión.
+- **Caja:** grilla `minmax(0, 1fr) 33.333%` con gap de 16px y padding vertical 16px/32px: el catálogo ocupa dos tercios y el carrito un tercio de la pantalla en escritorio. El panel de carrito es sticky a 16px, mide `calc(100dvh - 88px)` con mínimo 420px, y sus líneas son la única región que hace scroll: encabezado, total y CTA quedan siempre visibles. En ≤980px la caja se apila en columna con 84px de padding inferior, el panel de carrito deja de ser sticky y una barra fija inferior muestra cantidad, total y «Ver carrito» mientras el carrito no está en pantalla.
+- **Catálogo:** sin título de sección visible; el contador de resultados vive en la fila de la etiqueta «Buscador»; riel de categorías que envuelve; resultados en un contenedor de consulta (`container-type: inline-size`). La grilla tiene 3 columnas con gap de 12px, baja a 2 columnas bajo 56rem de ancho de contenedor y a 1 columna bajo 36rem. Cada tarjeta mide al menos 132px de alto, padding 14px, borde 1.5px y radio 6px; miniatura de 64px a la izquierda y contenido a la derecha.
 - **Asistente:** grilla de 330px para «Consultas rápidas» más una columna fluida para el composer y la respuesta, con gap de 16px. En ≤980px se apila con el composer y la respuesta primero y las consultas rápidas después.
-- **Chat:** ancho máximo de conversación de 980px dentro del contenedor; la página ocupa `100dvh` sin scroll exterior en escritorio y el hilo es la única región con scroll, con el composer fijo al pie. En móvil la barra superior variable deja el resto del alto al chat.
+- **Chat:** el shell de conversación ocupa todo el ancho disponible del contenedor; la página ocupa `100dvh` sin scroll exterior en escritorio y el hilo es la única región con scroll, con el composer fijo al pie. En móvil la barra superior variable deja el resto del alto al chat.
 - **Ritmo de espaciado:** 4, 6, 8, 12, 16, 24 y 32px para la estructura; los componentes usan rellenos compactos de 2, 10, 14 y 18px además de los pasos anteriores.
 
 ### Named Rules
@@ -350,7 +355,7 @@ Esquinas suaves de 4px y 6px: 4px para miniaturas, chips, badges, contadores y f
 ## Components
 
 ### Top bar and navigation
-Barra superior blanca de 56px con borde inferior de 1px. El sello de PosIA es un cuadrado violeta de 30px con radio 4px y el pictograma blanco de recibo propio del producto, seguido del wordmark «PosIA» en 18px/600. La etiqueta de contexto («Caja», «Asistente», «Chat») va en 12px gris apagado separada por un hairline. Los enlaces de navegación son violeta, 13px/500, 34px de alto, radio 4px, sin subrayado base; hover con fondo `surface-muted` y subrayado; el activo lleva fondo `primary-soft`, texto `primary-hover` y peso 600. La sesión muestra el nombre y el rol en dos líneas compactas o «Caja 1 / Mostrador» con enlace «Ingresar». En móvil los grupos se acomodan en dos filas visibles sin drawer y el wordmark baja a 16px.
+Barra superior blanca de 56px con borde inferior de 1px. El sello de PosIA es un cuadrado violeta de 30px con radio 4px y el pictograma blanco de recibo propio del producto, seguido del wordmark «PosIA» en 18px/600. Los enlaces de navegación son violeta, 13px/500, 34px de alto, radio 4px, sin subrayado base; hover con fondo `surface-muted` y subrayado; el activo lleva fondo `primary-soft`, texto `primary-hover` y peso 600. La sesión muestra el nombre y el rol en dos líneas compactas o «Caja 1 / Mostrador» con enlace «Ingresar». En móvil los grupos se acomodan en dos filas visibles sin drawer y el wordmark baja a 16px.
 
 ### Buttons
 - **Shape:** 34px de alto (38px en el carrito y en el recibo), radio 6px, padding horizontal 10–12px (16px en «Cobrar»), tipografía 13px/500.
@@ -359,21 +364,23 @@ Barra superior blanca de 56px con borde inferior de 1px. El sello de PosIA es un
 - **Focus:** outline violeta de 2px con offset 2px. En puntero grueso los botones de acción y filtros suben a 48px de alto, el envío del chat a 45px y los botones de icono y stepper a 44px.
 
 ### Search and filters
-- **Search field:** 38px de alto, radio 6px, borde 1.5px `#adb5bd`, fondo blanco, lupa SVG de 16px, texto de input de 16px con caret violeta, etiqueta visible «Buscar o escanear un producto» de 12px/500. Foco único: borde `#b8a5b3` + halo violeta de 3px. El botón de limpiar es un cuadrado de 28px con radio 4px que aparece solo con texto; la tecla F2 se muestra en un keycap gris de 4px de radio.
+- **Search field:** 38px de alto, radio 6px, borde 1.5px `#adb5bd`, fondo blanco, lupa SVG de 16px, texto de input de 16px con caret violeta y etiqueta visible «Buscador» de 12px/500 junto al contador de resultados en la misma fila. Foco único: borde `#b8a5b3` + halo violeta de 3px. El botón de limpiar es un cuadrado de 28px con radio 4px que aparece solo con texto; no hay keycap visible en el campo.
 - **Badges de búsqueda:** chips de fondo `primary-soft`, borde `primary-border`, texto `primary-hover`, radio 4px, 12px/500; el contador `+N` invierte a violeta pleno con texto blanco y cifras tabulares. Se muestran dentro del campo, hasta 3 recientes más el contador.
 - **Category tabs:** 34px de alto, fondo blanco, borde 1px `#ced4da`, radio 6px, texto 13px/500 `text-soft`; hover `surface-muted`. La activa usa `primary-soft`, borde `primary-border` y texto `primary-hover` 600. El contador es un chip gris de 4px de radio con cifras tabulares (nunca una píldora).
 
 ### Product cards
-Tarjeta blanca con borde 1.5px `#adb5bd`, radio 6px, padding 14px, min-height 132px. A la izquierda, miniatura de 64px con radio 4px y borde 1px: imagen real del producto con `object-fit: cover` o monograma violeta en `surface-muted`. A la derecha: nombre en 27px/600 con `overflow-wrap: anywhere`, fila de metadatos en 12px con categoría a la izquierda y stock a la derecha, precio en 39px/700 tabular y acciones de 34px (botón «Agregar» primario o stepper de cantidad con borde 1.5px). La estrella de favorito es un botón de 34px en la esquina superior derecha, radio 4px: contorno gris en reposo, relleno ámbar `#f0ad4e` con trazo `#d39e00` cuando está activo. Stock bajo usa chip `warning-*` («Quedan N»); sin stock usa chip `danger-*` («Sin stock»). Hover y foco de la tarjeta cambian el borde a violeta, sin sombra ni transformación. En puntero grueso, estrella, stepper y botón suben a 44–48px.
+Tarjeta blanca con borde 1.5px `#adb5bd`, radio 6px, padding 14px, min-height 132px. A la izquierda, miniatura de 64px con radio 4px y borde 1px: imagen real del producto con `object-fit: cover` o monograma violeta en `surface-muted`. A la derecha: nombre en 27px/600 con `overflow-wrap: anywhere`, fila de metadatos en 12px con categoría a la izquierda y stock a la derecha, y precio en 39px/700 tabular. Las acciones de 34px (botón «Agregar» primario o stepper de cantidad con borde 1.5px) ocupan todo el ancho interior de la tarjeta, por debajo de la miniatura y el contenido. La estrella de favorito es un botón de 34px en la esquina superior derecha, radio 4px: contorno gris en reposo, relleno ámbar `#f0ad4e` con trazo `#d39e00` cuando está activo. Stock bajo usa chip `warning-*` («Quedan N»); sin stock usa chip `danger-*` («Sin stock»). Hover y foco de la tarjeta cambian el borde a violeta, sin sombra ni transformación. En puntero grueso, estrella, stepper y botón suben a 44–48px.
 
 ### Cart and checkout panel (signature)
-Panel blanco de borde 1px `#dee2e6` y radio 6px, sticky en escritorio con encabezado «Carrito» (18px/600), contador y acción destructiva «Vaciar». Cada línea tiene miniatura de 40px con radio 4px (imagen real o letra violeta), nombre 13px/600 en hasta dos líneas, precio unitario 12px tabular, stepper compacto de 34px con borde 1.5px, total de línea 13px/600 tabular y botón de quitar de 30px que vira a `danger-*` en hover. El bloque de cobro queda fijo al pie: etiqueta «Total» y cantidad de artículos a la izquierda, total en 32px/600 tabular a la derecha, y botón «Cobrar» violeta de 38px a ancho completo. Estado vacío con ilustración de recibo en gris y ayudas de teclado. Error de cobro en alerta `danger-bg` / `danger-border` / `danger-text` con icono. Al cobrar, el panel se convierte en el recibo: marca cuadrada de 44px en `primary-soft` con borde `primary-border` y radio 6px, chip «Cobrada» en el mismo tratamiento, «Venta N°…», total en 36px/600 tabular (32px bajo 620px), líneas vendidas en 12px, botón «Nueva venta» violeta y enlace violeta «Ver en administración». En móvil el panel se apila debajo del catálogo y una barra fija blanca con borde `primary-border` y radio 6px muestra icono, contador, total y «Ver carrito»; desaparece cuando el panel está a la vista o cuando se muestra el recibo.
+Panel blanco de borde 1px `#dee2e6` y radio 6px, sticky en escritorio con encabezado «Carrito» (24px/600), icono de 22px, contador de 15px/600 y acción destructiva «Vaciar» de 16px. Cada línea tiene miniatura de 64px con radio 4px (imagen real o letra violeta), nombre 20px/600 en hasta tres líneas, precio unitario 18px/500 `text-soft` tabular, stepper de 48px de alto con botones de 44×44px y cantidad de 18px/600, total de línea 20px/600 tabular y botón de quitar de 40px que vira a `danger-*` en hover. El bloque de cobro queda fijo al pie: etiqueta «Total» de 16px/600 y cantidad de artículos de 14px a la izquierda, total de 44px/600 tabular a la derecha, y botón «Cobrar» violeta de 52px de alto y 18px/600 a ancho completo. Estado vacío con ilustración de recibo de 96px en gris, título 20px, copy 16px `text-soft` y ayuda de teclado ampliada. Error de cobro en alerta `danger-bg` / `danger-border` / `danger-text` de 15px con icono de 20px. Al cobrar, el panel se convierte en el recibo: marca cuadrada de 56px en `primary-soft` con borde `primary-border` y radio 6px, chip «Cobrada» de 15px en el mismo tratamiento, «Venta N°…» en 24px/600, total en 44px/600 tabular, líneas vendidas en 16px, botón «Nueva venta» violeta de 52px y enlace violeta «Ver en administración» de 16px. En móvil el panel se apila debajo del catálogo y una barra fija blanca de 64px de alto con borde `primary-border` y radio 6px muestra icono de 22px, contador de 15px, total de 20px/600 y «Ver carrito» de 15px/600; desaparece cuando el panel está a la vista o cuando se muestra el recibo. Los toasts de carrito usan texto de 15px y acción «Deshacer» de 15px con objetivo táctil de 44px en puntero grueso.
+
+**The Cart at Reach Rule.** El carrito se lee a 1–1,5 m del monitor o con vista reducida: ítems y totales de línea de 20px, precio unitario de 18px, total de 44px, CTA de 52px y controles de cantidad de 44px con stepper de 48px; los estados vacío, error y recibo usan la misma escala ampliada y mayor contraste (`text-soft`) para textos secundarios.
 
 ### Assistant
 Paneles blancos de borde 1px `#dee2e6` y radio 6px. «Consultas rápidas» es un panel lateral de 330px con filas separadas por hairlines, iconos de 28px en tiles `surface-muted` con radio 4px, títulos 13px/600 y preguntas 12px apagadas; cierra con la nota de solo lectura. El composer es un panel con etiqueta «Tu consulta» en 13px/600 en caja normal, textarea de 16px con borde 1.5px `#adb5bd`, radio 6px, mínimo 112px de alto y foco único de borde + halo; al pie, contador de caracteres tabular y botón «Consultar» violeta de 34px. La respuesta se muestra en panel blanco con encabezado separado por hairline, título 15px/600, badge «Datos del POS» en `primary-soft`/`primary-border`/`primary-hover` y botón «Copiar» secundario; la pregunta repetida va en una caja neutra `surface-muted` con borde 1px y radio 6px, y la respuesta en prosa de 14px con líneas de 72ch máximo. El estado vacío es un panel blanco con borde 1px y texto apagado; los errores usan la alerta `danger-*`.
 
 ### Chat
-Shell blanco de borde 1px y radio 6px, ancho máximo 980px, llenando el alto disponible. Cabecera con «Conversación» 13px/600 y badge «Datos del POS» en violeta suave. El hilo tiene turnos con separación de 16px: el mensaje del usuario va alineado a la derecha con fondo violeta pleno, texto blanco, radio 6px y 13px/1.5; la respuesta de IA lleva avatar de 26px en `primary-soft` con borde `primary-border` y radio 4px, y burbuja `surface-muted` con borde 1px, radio 6px y texto 14px/1.6. Títulos, listas, citas (caja con borde completo, sin barra lateral) y tablas (contenedor `.msg-table-scroll` de borde 1px, radio 4px, scroll horizontal y cifras tabulares) siguen la misma paleta. El chat vacío muestra marca de 44px en `primary-soft`, título 18px/600, explicación 13px apagada y chips de sugerencia secundarios de 34px. El composer es una fila de 38px con borde 1.5px `#adb5bd`, radio 6px, textarea de 16px sin borde ni outline propio, foco único borde + halo y botón «Enviar» violeta integrado a la derecha; debajo van las pistas en 12px. El indicador de escritura son tres cuadrados violetas de 6px con animación de opacidad, sin círculos. Los errores se muestran como aviso `danger-*` dentro del composer.
+Shell blanco de borde 1px y radio 6px, ancho completo disponible, llenando el alto disponible. Cabecera con «Conversación» 13px/600 y badge «Datos del POS» en violeta suave. El hilo tiene turnos con separación de 16px: el mensaje del usuario va alineado a la derecha con fondo violeta pleno, texto blanco, radio 6px y 13px/1.5; la respuesta de IA lleva avatar de 26px en `primary-soft` con borde `primary-border` y radio 4px, y burbuja `surface-muted` con borde 1px, radio 6px y texto 14px/1.6. Títulos, listas, citas (caja con borde completo, sin barra lateral) y tablas (contenedor `.msg-table-scroll` de borde 1px, radio 4px, scroll horizontal y cifras tabulares) siguen la misma paleta. El chat vacío muestra marca de 44px en `primary-soft`, título 18px/600, explicación 13px apagada y chips de sugerencia secundarios de 34px. El composer es una fila de 38px con borde 1.5px `#adb5bd`, radio 6px, textarea de 16px sin borde ni outline propio, foco único borde + halo y botón «Enviar» violeta integrado a la derecha; debajo van las pistas en 12px. El indicador de escritura son tres cuadrados violetas de 6px con animación de opacidad, sin círculos. Los errores se muestran como aviso `danger-*` dentro del composer.
 
 ### Feedback and motion
 Los toasts son barras fijas al pie con fondo `primary-soft`, borde `primary-border`, texto `primary-hover`, radio 6px y acción «Deshacer» subrayada; no llevan sombra. Las transiciones de color y borde duran 120ms ease-in-out; el toast aparece en 140ms; una línea nueva del carrito destella con un lavado `primary-soft` de 600ms; el indicador de escritura respira cada 1.2s. Con `prefers-reduced-motion: reduce` todas las animaciones y transiciones se reducen a 0.01ms y el indicador de escritura queda estático. Ningún hover usa transformaciones.

@@ -65,3 +65,4 @@ Un punto de venta y un asistente comercial en la misma aplicación: el asistente
 - Operación completa por teclado, foco visible, etiquetas asociadas y contraste ≥4.5:1 en texto.
 - Objetivos de puntero de al menos 32 px en las acciones principales y 24 px como mínimo en los controles densos de la caja.
 - No se estableció un estándar formal de accesibilidad; se toma WCAG 2.2 AA como piso de trabajo.
+- El carrito de la caja usa una escala ampliada (ítems de 20px, precio unitario de 18px, total de 44px, CTA de 52px y controles de cantidad de 44px) para leerse a 1–1,5 m del monitor o con vista reducida.

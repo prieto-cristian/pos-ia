@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% load static formato %}
 
-{% block title %}Caja · PosIA{% endblock %}
 {% block body_class %}page-pos{% endblock %}
 
 {% block head %}
@@ -18,23 +17,17 @@
             </div>
         </noscript>
 
-        <section class="catalog" aria-labelledby="catalog-title">
-            <div class="catalog-head">
-                <h1 id="catalog-title" class="section-title">
-                    Catálogo
-                    <span class="count-pill" id="catalog-count"
-                          aria-live="polite">{{ cantidad_resultados }}</span>
-                    <span class="sr-only">productos</span>
-                </h1>
-            </div>
-
+        <section class="catalog" aria-label="Productos">
             <div class="catalog-tools">
                 <search class="catalog-search">
                     <form class="search-form" id="search-form"
                           action="{% url 'pos' %}" method="get">
-                        <label class="search-label" for="busqueda">
-                            Buscar o escanear un producto
-                        </label>
+                        <div class="search-label-row">
+                            <label class="search-label" for="busqueda">Buscador</label>
+                            <span class="count-pill" id="catalog-count"
+                                  aria-live="polite">{{ cantidad_resultados }}</span>
+                            <span class="sr-only">productos</span>
+                        </div>
                         <div class="search-field">
                             <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
                             <ul id="badges" class="search-badges"
@@ -50,7 +43,6 @@
                                     {% if not busqueda %}hidden{% endif %}>
                                 <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
                             </button>
-                            <kbd class="search-key">F2</kbd>
                         </div>
                     </form>
                 </search>
@@ -220,8 +212,6 @@
                         empezar la venta.
                     </p>
                     <p class="empty-hint">
-                        <kbd>F2</kbd> buscar
-                        <span>·</span>
                         <kbd>F4</kbd> cobrar
                     </p>
                 </div>
